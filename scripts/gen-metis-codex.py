@@ -444,6 +444,13 @@ def _diff_walk(a: Path, b: Path, diffs: list[str]) -> None:
         diffs.append(f"only in committed: {b / name}")
     for name in cmp.diff_files:
         diffs.append(f"differs: {a / name}  vs  {b / name}")
+    for name in cmp.common_files:
+        mode_a = (a / name).stat().st_mode & 0o777
+        mode_b = (b / name).stat().st_mode & 0o777
+        if mode_a != mode_b:
+            diffs.append(
+                f"mode differs: {a / name} ({oct(mode_a)})  vs  {b / name} ({oct(mode_b)})"
+            )
     for sub in cmp.common_dirs:
         _diff_walk(a / sub, b / sub, diffs)
 

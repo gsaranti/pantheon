@@ -8,5 +8,5 @@
   },
   "homepage": "https://github.com/gsaranti/pantheon/tree/main/plugins/iris",
   "repository": "https://github.com/gsaranti/pantheon/tree/main/plugins/iris",
-  "keywords": ["pantheon", "codex", "claude-code", "context", "handoff", "interop", "messenger", "bridge", "cross-tool"]
+  "keywords": ["pantheon", "claude-code", "codex", "context", "handoff", "interop", "messenger", "bridge", "cross-tool"]
 }

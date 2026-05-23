@@ -25,7 +25,7 @@
       "license": "MIT",
       "homepage": "https://github.com/gsaranti/pantheon/tree/main/plugins/iris",
       "category": "Productivity",
-      "keywords": ["pantheon", "codex", "claude-code", "context", "handoff", "interop", "messenger", "bridge", "cross-tool"]
+      "keywords": ["pantheon", "claude-code", "codex", "context", "handoff", "interop", "messenger", "bridge", "cross-tool"]
     }
   ]
 }

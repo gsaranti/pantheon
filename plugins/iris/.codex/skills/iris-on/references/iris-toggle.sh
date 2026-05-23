@@ -10,8 +10,8 @@ if [ "$NEW_VALUE" != "true" ] && [ "$NEW_VALUE" != "false" ]; then
   exit 1
 fi
 
-# Resolve project dir — Claude Code sets CLAUDE_PROJECT_DIR; otherwise use cwd.
-PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$PWD}"
+# Codex invokes skill scripts from the user's project root.
+PROJECT_DIR="$PWD"
 CONFIG="${PROJECT_DIR}/.iris-config.yaml"
 
 if [ ! -f "$CONFIG" ]; then
