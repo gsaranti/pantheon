@@ -2,6 +2,29 @@
 
 All notable changes to Iris are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/), versioning follows [SemVer](https://semver.org/).
 
+## [0.2.0] — 2026-05-23
+
+Branding pass and audit cleanup. Iris now ships proper brand identity for both runtimes — a copper-orange accent (`#D87008`), a display name in Claude Code's `/plugin` picker, a composer icon and logo in the Codex marketplace card, and a pair of color themes (light + dark) that appear in `/theme` after install. No hooks, skills, or scripts changed in behavior.
+
+### Added
+
+- **`displayName: "Iris"`** in the Claude `plugin.json` — shown in the `/plugin` picker and other UI surfaces.
+- **`$schema`** pointing at the schemastore manifest URL for editor autocomplete and validation.
+- **Codex brand assets** at `.codex/assets/` — `iris_icon.png` (composer icon) and `iris_logo.png` (wordmark), wired into the Codex `interface` block via `composerIcon` and `logo`. Designed in an ancient-Greek aesthetic that pairs with Metis: warm metallic palette, classical serif wordmark with the Greek spelling `ΙΡΙΣ` as a subtitle.
+- **Claude Code color themes** at `.claude-code/themes/` — `iris-dark.json` and `iris-light.json`. Auto-discovered by Claude Code and surfaced as "Iris Dark" / "Iris Light" in the `/theme` picker. Both anchored on the new copper-orange brand accent.
+
+### Changed
+
+- **`brandColor` re-anchored** from `#5D3FD3` (violet) to `#D87008` (copper-orange) in the Codex `interface` block. Matches the saturated accent in the newly designed icon artwork.
+- **`keywords` array order aligned** across the Claude per-plugin manifest and the root `.claude-plugin/marketplace.json` entry — both now match the Codex side's ordering (`claude-code` before `codex`). Same elements, just consistent order.
+- **Codex `iris-toggle.sh` no longer references `${CLAUDE_PROJECT_DIR}`.** The script (in both `iris-on` and `iris-off`'s `references/`) now uses `$PWD` directly, matching the convention every other Codex skill script in this marketplace follows. Behavior is unchanged — the previous code fell back to `$PWD` anyway — but the variable name implied a Claude-runtime coupling on files living entirely inside the Codex tree.
+
+### Fixed
+
+- **Missing trailing newline on `plugins/iris/VERSION`** — matches Metis's convention and is POSIX-friendly.
+
+[0.2.0]: https://github.com/gsaranti/pantheon/releases/tag/v0.2.0
+
 ## [0.1.0] — 2026-05-13
 
 Initial release. Iris ships as a matched pair of plugins — one for Claude Code, one for Codex — that act as a thin context bridge between the two. Each side persists its own conversation to disk; the other side reads what was written. The skill set on each side is symmetric: `/iris-sync` summarizes what the other tool has been doing, `/iris-relay` executes its last response as a plan, and `/iris-off` / `/iris-on` toggle whether capture happens at all. Capture is opt-in per project — fresh installs do nothing until you run `/iris-on` once, which writes `is_on: true` to `.iris-config.yaml` at the project root. There is no shared protocol, no coordination layer, no version negotiation — both halves just read the files the other half wrote.

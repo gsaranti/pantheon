@@ -2,6 +2,28 @@
 
 All notable changes to Metis are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/), versioning follows [SemVer](https://semver.org/).
 
+## [0.5.0] — 2026-05-23
+
+Branding pass and structural-audit cleanup. Metis now ships proper brand identity for both runtimes — a gold-amber accent (`#E88810`) anchored on owl-and-olive iconography, a display name in Claude Code's `/plugin` picker, a composer icon and logo in the Codex marketplace card, and a pair of color themes (light + dark) that appear in `/theme` after install. No skills, agents, hooks, or on-disk `.metis/` artifacts changed behaviorally.
+
+### Added
+
+- **`displayName: "Metis"`** in the Claude `plugin.json` — shown in the `/plugin` picker and other UI surfaces, replacing the lowercase `name`.
+- **`$schema`** pointing at the schemastore manifest URL — gives editors autocomplete and validation when working on the Claude manifest.
+- **Codex brand assets** at `.codex/assets/` — `metis_icon.png` (composer icon) and `metis_logo.png` (wordmark), wired into the Codex `interface` block via `composerIcon` and `logo`. Designed in an ancient-Greek aesthetic: owl in the style of the Athenian tetradrachm, olive sprig accent, classical serif wordmark with the Greek spelling `ΜΗΤΙΣ` as a subtitle.
+- **Claude Code color themes** at `.claude-code/themes/` — `metis-dark.json` and `metis-light.json`. Auto-discovered by Claude Code and surfaced as "Metis Dark" / "Metis Light" in the `/theme` picker. Both anchored on the new gold-amber brand accent.
+- **`gen-metis-codex.py --check` now compares file mode bits** in addition to content. Catches permission drift that the old content-only comparison missed.
+
+### Changed
+
+- **`brandColor` re-anchored** from `#2C3E50` (deep blue-grey) to `#E88810` (gold-amber) in the Codex `interface` block. Matches the saturated accent in the newly designed icon artwork.
+
+### Fixed
+
+- **Permission drift across the `.codex/` tree.** All `.sh` files were at mode `700` (vs. source `755`) and all `.md` files were at mode `600` (vs. source `644`) — an artifact of a prior regeneration under a restrictive umask. Regenerated under a normal umask; the new `--check` mode-bit comparison will catch this if it recurs.
+
+[0.5.0]: https://github.com/gsaranti/pantheon/releases/tag/v0.5.0
+
 ## [0.4.0] — 2026-05-13
 
 Plugin restructure. The on-disk layout is reorganized so each runtime installs only its own files: `.claude-code/` is the Claude install root (everything Claude needs at runtime lives there, the Claude marketplace's `source` field points at it), and `.codex/` is the Codex install root (generated from `.claude-code/` by `gen-metis-codex.py`, with a hand-maintained `.codex-plugin/` manifest sitting beside the generated trees). Claude users no longer carry the Codex `.codex/` tree as install baggage, and vice versa. Skills become fully self-contained: each skill folder holds its own `references/` with every script it runs and every markdown reference it reads, eliminating the plugin-level `.metis/` directory. Codex `AGENTS.md` is now driven by its own block body with runtime-appropriate `$metis-*` invocation syntax instead of sharing the `CLAUDE.md` block verbatim.
