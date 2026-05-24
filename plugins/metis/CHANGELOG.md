@@ -22,7 +22,7 @@ Branding pass and structural-audit cleanup. Metis now ships proper brand identit
 
 - **Permission drift across the `.codex/` tree.** All `.sh` files were at mode `700` (vs. source `755`) and all `.md` files were at mode `600` (vs. source `644`) — an artifact of a prior regeneration under a restrictive umask. Regenerated under a normal umask; the new `--check` mode-bit comparison will catch this if it recurs.
 
-[0.5.0]: https://github.com/gsaranti/pantheon/releases/tag/v0.5.0
+[0.5.0]: https://github.com/gsaranti/pantheon/releases/tag/metis@0.5.0
 
 ## [0.4.0] — 2026-05-13
 

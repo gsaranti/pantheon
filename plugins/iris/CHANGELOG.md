@@ -23,7 +23,7 @@ Branding pass and audit cleanup. Iris now ships proper brand identity for both r
 
 - **Missing trailing newline on `plugins/iris/VERSION`** — matches Metis's convention and is POSIX-friendly.
 
-[0.2.0]: https://github.com/gsaranti/pantheon/releases/tag/v0.2.0
+[0.2.0]: https://github.com/gsaranti/pantheon/releases/tag/iris@0.2.0
 
 ## [0.1.0] — 2026-05-13
 
@@ -50,4 +50,4 @@ Initial release. Iris ships as a matched pair of plugins — one for Claude Code
 - Codex `$iris-sync` runs in the main session rather than a forked subagent — Codex skills don't expose context-forking as a frontmatter knob the way Claude Code does. The 50k-token cap on the chat log bounds the worst-case context cost, but the read still lands in the main thread. The Claude Code `/iris-sync` continues to fork.
 - Recommended: add `iris-*.md` to your `.gitignore`. The four chat/last files Iris writes are local working state, not project content; gitignoring them keeps PRs clean and prevents conflicts on shared branches. `.iris-config.yaml` is intentionally not covered by that pattern — commit it to share the toggle state with collaborators, leave it untracked for personal control.
 
-[0.1.0]: https://github.com/gsaranti/pantheon/releases/tag/v0.1.0
+[0.1.0]: https://github.com/gsaranti/pantheon/releases/tag/iris@0.1.0
