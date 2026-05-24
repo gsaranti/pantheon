@@ -18,6 +18,8 @@
     "category": "Productivity",
     "capabilities": ["Read", "Write"],
     "websiteURL": "https://github.com/gsaranti/pantheon/tree/main/plugins/metis",
-    "brandColor": "#2C3E50"
+    "brandColor": "#E88810",
+    "composerIcon": "./assets/metis_icon.png",
+    "logo": "./assets/metis_logo.png"
   }
 }

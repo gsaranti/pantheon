@@ -1,0 +1,9 @@
+{
+  "name": "Metis Light",
+  "base": "light",
+  "overrides": {
+    "claude": "#E88810",
+    "success": "#27AE60",
+    "error": "#C0392B"
+  }
+}

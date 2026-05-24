@@ -1,5 +1,7 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "metis",
+  "displayName": "Metis",
   "version": "0.4.0",
   "description": "A lightweight toolset for keeping a project's intent, status, and history legible across agent sessions.",
   "license": "MIT",

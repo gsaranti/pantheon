@@ -1,0 +1,9 @@
+{
+  "name": "Iris Dark",
+  "base": "dark",
+  "overrides": {
+    "claude": "#D87008",
+    "success": "#7FE3A8",
+    "error": "#F2627B"
+  }
+}

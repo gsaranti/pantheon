@@ -1,0 +1,9 @@
+{
+  "name": "Metis Dark",
+  "base": "dark",
+  "overrides": {
+    "claude": "#E88810",
+    "success": "#27AE60",
+    "error": "#E74C3C"
+  }
+}

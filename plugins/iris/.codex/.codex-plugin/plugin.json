@@ -19,6 +19,8 @@
     "category": "Productivity",
     "capabilities": ["Read", "Write"],
     "websiteURL": "https://github.com/gsaranti/pantheon/tree/main/plugins/iris",
-    "brandColor": "#5D3FD3"
+    "brandColor": "#D87008",
+    "composerIcon": "./assets/iris_icon.png",
+    "logo": "./assets/iris_logo.png"
   }
 }

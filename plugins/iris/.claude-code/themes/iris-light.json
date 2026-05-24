@@ -1,0 +1,9 @@
+{
+  "name": "Iris Light",
+  "base": "light",
+  "overrides": {
+    "claude": "#D87008",
+    "success": "#1F9F5A",
+    "error": "#D32F4A"
+  }
+}
