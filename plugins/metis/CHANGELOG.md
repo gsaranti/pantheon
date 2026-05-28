@@ -2,6 +2,20 @@
 
 All notable changes to Metis are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/), versioning follows [SemVer](https://semver.org/).
 
+## [0.5.2] — 2026-05-28
+
+Release smoothing `/metis-reconcile`'s artifact writes and aligning them with the documented reading method. The `.metis/` artifact shapes are unchanged; what changes is when and how the four files get written.
+
+### Changed
+
+- **`/metis-reconcile` now writes its artifacts across the reading passes instead of as a terminal batch.** `reconciling-docs.md` already prescribes building `INDEX.md` during the first pass and drafting `SYNTHESIS.md` as the gap-forcing summary while reading, with `CONTRADICTIONS.md`/`QUESTIONS.md` accruing as items surface — but the SKILL.md "Write scope" section had framed the four files as a write-time bundle, nudging the agent into a read-everything-then-write-everything sweep (the sequential-skim pattern the method warns against). Write scope now states the incremental cadence explicitly and tells the agent to write each artifact in its own read-then-write step.
+
+### Fixed
+
+- **`/metis-reconcile` no longer wastes a failed `Write` on every run.** The preflight pre-creates all four `.metis/` artifacts as stubs, so a full `Write` to `SYNTHESIS.md` (every run) or `INDEX.md` (on `STATUS=fresh`) targeted a file the session had not read — and Claude Code refuses to overwrite an unread file, failing the call before the agent re-read the stubs and retried. The SKILL.md now directs the agent to `Read` each artifact before the `Write`/`Edit` that updates it, so the first write attempt succeeds. The same instruction was ported to the Codex skill, where the extra read is harmless.
+
+[0.5.2]: https://github.com/gsaranti/pantheon/releases/tag/metis@0.5.2
+
 ## [0.5.1] — 2026-05-28
 
 Bug-fix release hardening the `metis-init` and `metis-reconcile` shell scripts. No skills, agents, or `.metis/` artifact shapes change behaviorally — the fixes address project names with shell-special characters, an empty `docs/` corpus, and a `/metis-init` invocation that wrongly reached for a polling tool.

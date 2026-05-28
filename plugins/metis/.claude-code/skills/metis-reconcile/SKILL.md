@@ -30,11 +30,15 @@ On `SIZE_CLASS=large`, apply the slicing guidance in `references/reconciling-doc
 
 ## Write scope
 
-Four files in `.metis/`. The preflight pre-creates stubs if absent, so all four exist before write time and Edit can target them on the first run. Because the stubs always exist, any full `Write` must be preceded by a `Read` of that file in this session — Claude Code refuses to overwrite a file it has not read, and a blind `Write` wastes a failed call before the retry.
+Four files in `.metis/`, all pre-created as stubs by the preflight so they exist before any write and `Edit` can target them on the first run.
 
-- `.metis/SYNTHESIS.md` — `Read` the existing file, then full `Write` each run. The synthesis is regenerated from the current corpus, not patched.
-- `.metis/INDEX.md` — on `STATUS=fresh`, `Read` the stub then `Write` from scratch. On `STATUS=rereconcile`, prefer Edit: add, update, or remove individual entries surgically and leave unchanged entries in place.
-- `.metis/CONTRADICTIONS.md` — same Edit-preferred discipline on rereconcile. Preserve items marked `stale`. Re-emitting unchanged items as Write output is the cost we're avoiding.
+**Cadence — write across the passes, not in a terminal batch.** Per `references/reconciling-docs.md` the artifacts take shape *while* you read: `INDEX.md` is the concept map built during the first pass (an index under construction is what makes terminology drift surface), and `SYNTHESIS.md` is the own-words summary whose not-yet-writable sentences force out `Q` items. `CONTRADICTIONS.md` and `QUESTIONS.md` accrue as items surface during the cross-referential read. Deferring all four to one sweep after the last doc is the sequential-skim failure mode the reference warns against — it reads less than it looks.
+
+Write each artifact in its own step, and `Read` a file before the first `Write`/`Edit` that touches it — Claude Code refuses to overwrite a file it has not read this session, so a read-then-write keeps every write valid on the first attempt and isolates any failure to a single file.
+
+- `.metis/SYNTHESIS.md` — full `Write`, regenerated from the current corpus rather than patched.
+- `.metis/INDEX.md` — built during the first pass. On `STATUS=fresh`, grow it from the stub; on `STATUS=rereconcile`, prefer `Edit`: add, update, or remove individual entries surgically and leave unchanged entries in place.
+- `.metis/CONTRADICTIONS.md` — same `Edit`-preferred discipline on rereconcile. Preserve items marked `stale`. Re-emitting unchanged items as `Write` output is the cost we're avoiding.
 - `.metis/QUESTIONS.md` — same treatment as `CONTRADICTIONS.md`.
 
 Do not write to `.metis/RESOLVED.md`, any source doc under `docs/`, or `.metis/BUILD.md`.
