@@ -9,7 +9,7 @@
       "name": "metis",
       "source": "./plugins/metis/.claude-code",
       "description": "A lightweight toolset for keeping a project's intent, status, and history legible across agent sessions.",
-      "version": "0.5.0",
+      "version": "0.5.1",
       "author": { "name": "George Sarantinos" },
       "license": "MIT",
       "homepage": "https://github.com/gsaranti/pantheon/tree/main/plugins/metis",

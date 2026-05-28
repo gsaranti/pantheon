@@ -2,6 +2,22 @@
 
 All notable changes to Metis are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/), versioning follows [SemVer](https://semver.org/).
 
+## [0.5.1] — 2026-05-28
+
+Bug-fix release hardening the `metis-init` and `metis-reconcile` shell scripts. No skills, agents, or `.metis/` artifact shapes change behaviorally — the fixes address project names with shell-special characters, an empty `docs/` corpus, and a `/metis-init` invocation that wrongly reached for a polling tool.
+
+### Fixed
+
+- **`init.sh` no longer corrupts `.metis/config.yaml` when the project name contains `sed`-special characters.** The name — from `--name`, the interactive prompt, or the directory basename — was substituted into the config template with `sed`, so a value containing `&`, `|`, or `\` (e.g. a directory literally named `R&D`) silently produced a malformed `name:` line or aborted init mid-run. Templating now uses bash parameter substitution, which treats the value literally.
+- **`reconcile-preflight.sh` no longer crashes on an empty `docs/`.** Expanding the empty `source_files` array under `set -u` raised `unbound variable` on bash < 4.4 (including macOS's stock bash 3.2), aborting the preflight instead of reporting `DOCS_COUNT=0`. The expansion is now empty-array-safe.
+- **`/metis-init` no longer reaches for a polling/monitor tool.** The skill now states that `init.sh` is a single, sub-second, non-interactive foreground call, so the agent doesn't background or poll it — which had surfaced an `InputValidationError` for an unloaded tool.
+
+### Changed
+
+- Removed the dead `PROJECT_ROOT="${PWD}"` assignment from the four preflight scripts (`build-spec`, `reconcile`, `review-task`, `walk-open-items`). It was assigned but never read; `docs/` and `.metis/` resolve as paths relative to the inherited working directory. `init.sh` keeps `PROJECT_ROOT`, which it genuinely uses.
+
+[0.5.1]: https://github.com/gsaranti/pantheon/releases/tag/metis@0.5.1
+
 ## [0.5.0] — 2026-05-23
 
 Branding pass and structural-audit cleanup. Metis now ships proper brand identity for both runtimes — a gold-amber accent (`#E88810`) anchored on owl-and-olive iconography, a display name in Claude Code's `/plugin` picker, a composer icon and logo in the Codex marketplace card, and a pair of color themes (light + dark) that appear in `/theme` after install. No skills, agents, hooks, or on-disk `.metis/` artifacts changed behaviorally.
