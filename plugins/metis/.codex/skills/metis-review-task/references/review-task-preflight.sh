@@ -16,8 +16,6 @@
 
 set -euo pipefail
 
-PROJECT_ROOT="${PWD}"
-
 if ! git rev-parse --git-dir >/dev/null 2>&1; then
   printf 'error: not in a git repository — /metis-review-task needs git to scope the review.\n' >&2
   exit 1

@@ -194,11 +194,15 @@ TODAY="$(date -u +%Y-%m-%d)"
 if [[ "$populate_config" -eq 1 ]]; then
   [[ -f "$CONFIG_TEMPLATE" && -s "$CONFIG_TEMPLATE" ]] \
     || die "missing or empty $CONFIG_TEMPLATE — Metis distribution is incomplete. Reinstall."
-  sed \
-    -e "s|{{name}}|${PROJECT_NAME}|g" \
-    -e "s|{{metis_version}}|${METIS_VERSION}|g" \
-    -e "s|{{today}}|${TODAY}|g" \
-    "$CONFIG_TEMPLATE" > "$CONFIG"
+  # Render via bash parameter substitution rather than sed: the project name is
+  # user-supplied and may contain sed-special characters (& | \) that would
+  # corrupt the output or break the substitution. Parameter expansion is literal.
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line//\{\{name\}\}/$PROJECT_NAME}"
+    line="${line//\{\{metis_version\}\}/$METIS_VERSION}"
+    line="${line//\{\{today\}\}/$TODAY}"
+    printf '%s\n' "$line"
+  done < "$CONFIG_TEMPLATE" > "$CONFIG"
   log "Wrote ${CONFIG}."
 else
   log "Preserved existing ${CONFIG}."

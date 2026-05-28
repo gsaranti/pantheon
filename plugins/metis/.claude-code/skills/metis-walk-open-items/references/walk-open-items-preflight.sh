@@ -20,8 +20,6 @@
 
 set -euo pipefail
 
-PROJECT_ROOT="${PWD}"
-
 DOCS_DIR="docs"
 [[ -d "$DOCS_DIR" ]] || {
   printf 'error: docs/ not found at %s\n' "$(pwd)" >&2

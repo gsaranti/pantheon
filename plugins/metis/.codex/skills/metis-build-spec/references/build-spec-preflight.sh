@@ -18,8 +18,6 @@
 
 set -euo pipefail
 
-PROJECT_ROOT="${PWD}"
-
 if [[ -f ".metis/BUILD.md" ]]; then
   printf 'error: .metis/BUILD.md already exists at %s/.metis/BUILD.md — /metis-build-spec only creates the initial brief. Delete .metis/BUILD.md manually if a fresh rewrite is intended.\n' "$(pwd)" >&2
   exit 1
