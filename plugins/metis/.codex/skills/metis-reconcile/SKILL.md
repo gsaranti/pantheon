@@ -29,10 +29,10 @@ This skill's `references/reconciling-docs.md` — read before drafting any of th
 
 ## Write scope
 
-Four files in `.metis/`. The preflight pre-creates stubs if absent, so all four exist before write time and Edit can target them on the first run.
+Four files in `.metis/`. The preflight pre-creates stubs if absent, so all four exist before write time and Edit can target them on the first run. Because the stubs always exist, any full `Write` must be preceded by a `Read` of that file in this session — Claude Code refuses to overwrite a file it has not read, and a blind `Write` wastes a failed call before the retry.
 
-- `.metis/SYNTHESIS.md` — full Write each run. The synthesis is regenerated from the current corpus, not patched.
-- `.metis/INDEX.md` — Write from scratch on `STATUS=fresh`. On `STATUS=rereconcile`, prefer Edit: add, update, or remove individual entries surgically and leave unchanged entries in place.
+- `.metis/SYNTHESIS.md` — `Read` the existing file, then full `Write` each run. The synthesis is regenerated from the current corpus, not patched.
+- `.metis/INDEX.md` — on `STATUS=fresh`, `Read` the stub then `Write` from scratch. On `STATUS=rereconcile`, prefer Edit: add, update, or remove individual entries surgically and leave unchanged entries in place.
 - `.metis/CONTRADICTIONS.md` — same Edit-preferred discipline on rereconcile. Preserve items marked `stale`. Re-emitting unchanged items as Write output is the cost we're avoiding.
 - `.metis/QUESTIONS.md` — same treatment as `CONTRADICTIONS.md`.
 
