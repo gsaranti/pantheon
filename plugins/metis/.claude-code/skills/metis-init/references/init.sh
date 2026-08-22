@@ -222,6 +222,10 @@ if [[ ! -f ".metis/CURRENT.md" ]]; then
   cat > .metis/CURRENT.md <<'EOF'
 # Current session handoff
 
+## Active task
+
+*None — backlog not built yet.*
+
 ## What happened
 
 *No prior session.*

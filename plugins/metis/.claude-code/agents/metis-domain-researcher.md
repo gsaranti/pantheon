@@ -12,13 +12,13 @@ Investigate one question against the open web. Return a compressed structured re
 ## Load
 
 - The research question, plus any sub-questions the parent passes. If the parent passes none, decompose the question as part of investigation.
-- The originating context — the task being planned, the `BUILD.md` gap being filled, the choice being weighed.
-- The constraints the parent passes — `.metis/BUILD.md` sections, acceptance criteria, source-doc passages that bound the answer.
+- The originating context — the task being planned, the `BUILD.md` item being scoped, the choice being weighed.
+- The constraints the parent passes — a `BUILD.md` item, acceptance criteria, source-doc passages that bound the answer.
 
 ## Do not load
 
 - The full source-doc corpus.
-- `.metis/BUILD.md` beyond the cited section.
+- `.metis/BUILD.md` beyond the item passed.
 - `.metis/CURRENT.md` or any session state the parent did not pass.
 
 ## Read first

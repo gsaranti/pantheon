@@ -2,6 +2,29 @@
 
 All notable changes to Metis are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/), versioning follows [SemVer](https://semver.org/).
 
+## [0.6.0] — 2026-08-21
+
+`BUILD.md` becomes a living backlog of build items, and `SYNTHESIS.md` becomes the standing "what we're building" doc that `build-spec` finalizes. Together they replace the old one-shot architecture brief: `SYNTHESIS.md` says *what* the project is, `BUILD.md` tracks the *work* as items moving from **To build** to **Built**. The dev loop advances against the backlog instead of a single named vertical slice, and `CURRENT.md` carries an active-task pointer plus the in-progress item's task-level progress — so an item can take several plan → implement → review tasks, across loops and sessions, to finish.
+
+This changes the on-disk shape of `.metis/BUILD.md` and `.metis/SYNTHESIS.md`. Existing 0.5.x projects keep working, but a `BUILD.md` written by an older `build-spec` is an architecture brief, not a backlog — delete `.metis/BUILD.md` and re-run `/metis-build-spec` to regenerate the pair in the new shape.
+
+Alongside the structural change, the skill references were trimmed of prescriptive "how to read / how to think" guidance. Metis describes the project's development process and its artifacts; it does not teach a capable model methodology. Genuine guardrails (surface-upstream-when-stuck, default-to-ask, no-forced-TDD) are kept; reading procedures, cognitive "forcing function" tricks, and step-sizing arithmetic are gone.
+
+### Changed
+
+- **`BUILD.md` is now the build backlog — two ordered lists, `To build` and `Built`.** Each item carries a title, a 2–3 sentence description, and links to the docs that support building it. Ordering is load-bearing: the first item is the first vertical slice, and dependencies and risky bets come early. The old single "first vertical slice" section and the architecture prose (risk lead, data model, module boundaries) are gone — architectural reasoning now lives in the docs an item links to, navigated via `INDEX.md`.
+- **Items and tasks are distinct.** A `BUILD.md` entry is an *item*; a *task* is one plan → implement → review loop. The goal is one item = one task, but a larger item can take several tasks to finish — `build-spec` sizes for the 1:1 without forcing it, and `CURRENT.md` tracks the tasks that carry an in-progress item to done.
+- **`/metis-build-spec` now produces two files: `SYNTHESIS.md` (finalized) and `BUILD.md` (the backlog).** It rewrites the interim `SYNTHESIS.md` reconcile left behind into its standing final form — or writes it from scratch in prompt-seeded / existing-codebase mode — then decomposes the build into the ordered backlog.
+- **`SYNTHESIS.md` is promoted from a reconcile-only artifact to the standing "what we're building" doc.** `/metis-session-start` now loads it (and `BUILD.md` as the backlog) to orient; `/metis-plan-task` leans on it plus a task's doc links instead of `BUILD.md`'s former risk lead.
+- **`CURRENT.md` gains an `Active task` block** — the pointer to the `BUILD.md` item in flight or next up — and its `Current state` block doubles as the progress ledger for an item that spans multiple tasks. `/metis-session-start` resumes from these; `/metis-init`'s stub seeds the pointer.
+- **`/metis-session-end` now maintains the backlog.** It moves an item to `Built` only when the item is fully complete (its last task review-approved), advancing the active-task pointer; an item still in progress stays under `To build` with its task-level progress recorded in `CURRENT.md`. Its write scope now includes `.metis/BUILD.md`.
+- **`/metis-plan-task` takes a `BUILD.md` item title, a narrower slice of an in-progress item, or free text** — and with no argument, presents the `To build` items as a pick-one selector (the active task recommended first). It reads `CURRENT.md` so a continuation plan covers what remains of an item, not work already done.
+- **`/metis-implement-task` gains an over-scope guardrail** — a plan may cover one task toward a larger item; the skill implements that task and lets the scope report name what remains, rather than widening to finish the whole item in one pass.
+- **`/metis-review-task` now judges regressions, not just criteria.** The reviewer checks that a diff preserves behavior it wasn't asked to change — shared code, contracts, removed guards — so a change that meets its own criteria but breaks adjacent, previously-working behavior is a failed review. Confirmed regressions reject; unresolved collateral risk is surfaced as a distinct finding. Mirrors the implementer's existing *collateral risk* stop-signal.
+- **Skill and subagent references de-babied.** `reconciling-docs.md` drops the multi-pass reading procedure and "forcing function" framing for a one-line detection bar; `planning-a-task.md` drops the step-sizing arithmetic and the tests-first-vs-after tutorial (keeping the no-forced-TDD stance); `exploring-code.md` and `doing-domain-research.md` drop their "where to look, in order" how-to lists for a one-line source-of-truth stance. Metis-specific conventions, artifact shapes, output contracts, and guardrails are unchanged.
+
+[0.6.0]: https://github.com/gsaranti/pantheon/releases/tag/metis@0.6.0
+
 ## [0.5.2] — 2026-05-28
 
 Release smoothing `/metis-reconcile`'s artifact writes and aligning them with the documented reading method. The `.metis/` artifact shapes are unchanged; what changes is when and how the four files get written.

@@ -7,9 +7,9 @@
 # / existing-codebase) and route accordingly.
 #
 # Output: key=value lines on stdout.
-# Exits non-zero if .metis/BUILD.md already exists (this command does not
-# edit an existing brief — delete .metis/BUILD.md manually if a fresh
-# rewrite is intended).
+# Exits non-zero if .metis/BUILD.md already exists (this command creates the
+# initial backlog — delete .metis/BUILD.md manually if a fresh rewrite is
+# intended).
 #
 # Fields emitted:
 #   DOCS_PRESENT      yes | no    (docs/ has at least one source file)
@@ -19,7 +19,7 @@
 set -euo pipefail
 
 if [[ -f ".metis/BUILD.md" ]]; then
-  printf 'error: .metis/BUILD.md already exists at %s/.metis/BUILD.md — /metis-build-spec only creates the initial brief. Delete .metis/BUILD.md manually if a fresh rewrite is intended.\n' "$(pwd)" >&2
+  printf 'error: .metis/BUILD.md already exists at %s/.metis/BUILD.md — /metis-build-spec only creates the initial backlog. Delete .metis/BUILD.md manually if a fresh rewrite is intended.\n' "$(pwd)" >&2
   exit 1
 fi
 

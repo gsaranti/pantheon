@@ -27,9 +27,9 @@ A filesystem layout, a set of skills, and three subagents — all designed so th
 
 What you get on disk, all in `.metis/`:
 
-- **`BUILD.md`** — the project's forward-looking architecture brief. Opens with a short synthesis of what's being built; commits to the riskiest architectural decision and names the first vertical slice.
-- **`CURRENT.md`** — the session handoff. The first file every new session reads. Four blocks: what happened, current state, open questions, where to start.
-- **`SYNTHESIS.md`** — own-words summary of the docs corpus (docs-first projects).
+- **`SYNTHESIS.md`** — what's being built. An own-words orientation; `build-spec` finalizes it into the project's standing summary (docs-first, prompt-seeded, and existing-codebase projects alike).
+- **`BUILD.md`** — the build backlog. Two ordered lists — `To build` and `Built` — each item a title, a 2–3 sentence description, and links to the docs that support it. Items move across as they complete (an item may take more than one dev-loop task).
+- **`CURRENT.md`** — the session handoff. The first file every new session reads. An active-task pointer plus four blocks: what happened, current state, open questions, where to start.
 - **`INDEX.md`** — concept → source-doc map (docs-first projects).
 - **`CONTRADICTIONS.md`** / **`QUESTIONS.md`** / **`RESOLVED.md`** — captured items from doc reconciliation, plus a thin pointer-archive of what's been resolved.
 - **`config.yaml`** — project name and Metis version pin.
@@ -105,19 +105,19 @@ The canonical flow:
 Setup            →   /metis-init
 Docs reconcile   →   /metis-reconcile             (if docs/ exists)
                      /metis-walk-open-items       (resolve items into source docs)
-Build spec       →   /metis-build-spec            (produces .metis/BUILD.md)
+Build spec       →   /metis-build-spec            (finalizes SYNTHESIS.md, writes BUILD.md backlog)
 Per task         →   /metis-plan-task "<task>"    (plan in chat)
                      /metis-implement-task        (executes; closes with scope report)
                      /metis-review-task           (independent judgment)
 Per session      →   /metis-session-start         (rehydrate)
                      ... work ...
-                     /metis-session-end           (update CURRENT.md)
+                     /metis-session-end           (update CURRENT.md; move done tasks to Built)
 ```
 
 Two independent variations on the flow above:
 
 - **No `docs/` corpus.** Skip `/metis-reconcile` and `/metis-walk-open-items`. Pass a description directly: `/metis-build-spec "<description>"`.
-- **Existing codebase.** `/metis-build-spec` auto-dispatches `metis-code-explorer` per architectural seam to anchor the brief to the existing code; the brief becomes a delta describing what this build adds, changes, or replaces. This is independent of the docs question — you can have both `docs/` and existing code, in which case the brief is a docs-driven delta.
+- **Existing codebase.** `/metis-build-spec` auto-dispatches `metis-code-explorer` per architectural seam to anchor the backlog to the existing code; the tasks become a delta describing what this build adds, changes, or replaces. This is independent of the docs question — you can have both `docs/` and existing code, in which case the backlog is a docs-driven delta.
 
 Plans and scope reports live in chat by default; only `CURRENT.md` persists session-to-session. `/metis-session-end` captures enough of an in-flight plan or scope report in `CURRENT.md` for the next session to resume cleanly.
 
@@ -138,18 +138,18 @@ Nine skills, all `/metis-*`:
 
 ### Build spec
 
-- **`/metis-build-spec`** — produce `.metis/BUILD.md` from the reconciled corpus, a prompt, or an existing codebase delta. Opens with a synthesis-like entry, leads with the riskiest architectural decision, names a first vertical slice.
+- **`/metis-build-spec`** — from the reconciled corpus, a prompt, or an existing-codebase delta, finalize `.metis/SYNTHESIS.md` (what's being built) and produce the `.metis/BUILD.md` backlog. Ordered tasks; the first task is the first vertical slice.
 
 ### Per task
 
-- **`/metis-plan-task "<description>"`** — draft an implementation plan from a free-text task description. Plan lives in chat (no file written). Tip: run in plan mode (Shift+Tab) for Claude Code's native review UI.
+- **`/metis-plan-task "<task>"`** — draft an implementation plan for a `BUILD.md` item (by title), a slice of one already in progress, or a free-text description; with no argument, pick from the `To build` list. Plan lives in chat (no file written). Tip: run in plan mode (Shift+Tab) for Claude Code's native review UI.
 - **`/metis-implement-task`** — implement against the plan in context. Code + tests, with a verification command and a four-category scope report at close (Skipped / Deferred / Stubbed / Handled differently). Includes a "knowing when to stop" redline so a stuck verification loop surfaces upstream instead of grinding.
 - **`/metis-review-task`** — dispatch `metis-task-reviewer` to judge the diff against the description, plan, and scope report. Returns `approve`, `approve-with-nits`, or `reject-with-reasons` with per-criterion evidence.
 
 ### Per session
 
-- **`/metis-session-start`** — load `.metis/CURRENT.md` plus `BUILD.md` and `INDEX.md` if they exist. Orient the fresh session.
-- **`/metis-session-end`** — rewrite `.metis/CURRENT.md` with the four-block handoff. Sized for the ~1k-token cap so rehydration stays cheap.
+- **`/metis-session-start`** — load `.metis/CURRENT.md` plus `SYNTHESIS.md`, `INDEX.md`, and the `BUILD.md` backlog if they exist. Orient the fresh session on the active task.
+- **`/metis-session-end`** — rewrite `.metis/CURRENT.md` (active task + four-block handoff) and move any review-approved task to `Built` in `BUILD.md`. Sized for the ~1k-token cap so rehydration stays cheap.
 
 ---
 

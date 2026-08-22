@@ -12,19 +12,9 @@ The decomposition is the work. *What signals indicate a highlight (audio peaks, 
 
 If the parent skill arrives with the question already decomposed, accept the decomposition. If not, decompose first and surface the sub-questions before searching — a decomposition the user disagrees with would have wasted the search anyway.
 
-## Where to look, in order
+## Source quality
 
-Source quality is uneven. The order to consult, roughly:
-
-- **Official documentation** of the library, framework, or standard. The canonical reference for what the thing does.
-- **The project's own source** when the doc is thin — the README, the test suite, the example directory. Often more current than the doc.
-- **Tested examples** — established projects using the library. Their `package.json` / `requirements.txt` / equivalent shows version, their integration shows real usage.
-- **Comparative benchmarks** when published by neutral parties. Vendor-published benchmarks of their own product are noted but not load-bearing.
-- **Long-form posts** from practitioners writing about real production use. Skimmable for tradeoffs the docs gloss over.
-- **Forum and Q&A** content (StackOverflow, GitHub issues) for known gotchas. Not for canonical claims.
-- **Marketing pages** as last resort, and only for "is this the right product class" framing — never for capability claims.
-
-A finding that rests entirely on forum posts and blog posts is a finding with weak support. Surface that.
+Source quality is uneven, and the report's credibility rests on it. Official docs and the project's own source outweigh vendor marketing (never load-bearing for capability claims) and a vendor's benchmarks of its own product. A finding that rests entirely on forum and blog posts is weak support — say so rather than presenting it as settled.
 
 ## Citation discipline
 
@@ -74,6 +64,6 @@ A useful return is roughly 1,500–4,500 tokens — enough for the findings to c
 
 ## Dispatching from a calling skill
 
-The dispatching skill passes the question and project constraints; the subagent returns findings inline; the dispatching skill applies the findings to whatever artifact prompted the dispatch (a source doc update, a `BUILD.md` section, a task-plan note).
+The dispatching skill passes the question and project constraints; the subagent returns findings inline; the dispatching skill applies the findings to whatever artifact prompted the dispatch (a source-doc update, a `BUILD.md` item or `SYNTHESIS.md`, a task-plan note).
 
 The dispatching skill decides whether the question is research-worthy. Reserve "ask the user" for what research cannot resolve — preference calls, business constraints, value judgments.

@@ -50,6 +50,7 @@ One message back to the parent:
 - **Verdict** — one of approve / approve-with-nits / reject-with-reasons.
 - **Per-criterion results** — pass/fail with evidence, for each criterion the description and plan implied. Criteria need not be itemized in the inputs; the reviewer derives them honestly from the description's intent and the plan's verification command, then judges each.
 - **Scope reduction findings** — whether the implementer's scope report honestly describes what's missing. If reductions exist that the scope report didn't surface, flag them as the more serious finding.
+- **Regression / collateral-impact findings** — existing behavior the diff broke or put at risk outside its own criteria. A confirmed regression forces `reject-with-reasons`; an unverified collateral risk is surfaced with what would confirm or clear it.
 - **Code-quality notes** — kept separate from spec compliance.
 
 If the diff is empty, return that finding instead of a review block.
