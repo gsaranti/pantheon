@@ -1,14 +1,24 @@
 # Planning a task
 
-A plan is the bridge from a description to the implementer. The job of this skill is to take a free-text task description plus the project's architectural context (`.metis/BUILD.md`) and render it into a short, sequenced plan an implementer can execute without re-deriving the work. The plan does not contain code; it names the changes and the order they go in. The plan lives in chat — no file is written.
+A plan is the bridge from a task to the implementer. The job of this skill is to take one task — a whole `BUILD.md` item, the next slice of an item already in progress, or a free-text description — plus the project's context (`.metis/SYNTHESIS.md`, `.metis/INDEX.md`, the docs the item links, and `CURRENT.md` when the item is underway) and render it into a short, sequenced plan an implementer can execute without re-deriving the work. An item may take more than one such task to finish; this plan covers one. The plan does not contain code; it names the changes and the order they go in. The plan lives in chat — no file is written.
 
 Two failure modes pull against each other. Over-planning prescribes every keystroke and pretends the description didn't already say what to do; the implementer reads a redundant summary before doing the work anyway. Under-planning hands over an outline — "add the handler, wire the verifier, test it" — and calls sequencing left to the reader a plan; the implementer ends up decomposing mid-implementation.
 
 ## Read first
 
-- The task description, as the user typed it. Treat it as the brief; if it is vague, ask before guessing.
-- `.metis/BUILD.md` and `.metis/INDEX.md` — expected to be loaded by `$metis-session-start`. The first vertical slice section and the data model in `BUILD.md` are the most-often relevant sections; the risk lead is what the plan should not silently work against. `INDEX.md` is the lookup from concept to source-doc path when the description names a topic the docs cover.
-- Source-doc passages the description points at, when the description names specific concepts (e.g. "implement signature verification" → `docs/security.md §Webhook verification`).
+- The task — the `BUILD.md` item (title, description, doc links), a specified slice of an item already in progress, or the free-text description as the user typed it. Treat it as the brief; if it is vague, ask before guessing.
+- `.metis/CURRENT.md` when the item is already underway — its *Current state* carries which tasks are done and what remains, so this plan covers the next task rather than re-planning finished work.
+- `.metis/SYNTHESIS.md` and `.metis/INDEX.md` — expected to be loaded by `$metis-session-start`. `SYNTHESIS.md` places the item in what's being built; `INDEX.md` maps a concept the item names to its source-doc path.
+- The source-doc passages the item links or points at (e.g. "implement signature verification" → `docs/security.md §Webhook verification`). The architectural reasoning the plan must not silently work against lives in these docs, not in `BUILD.md`.
+
+## One item, one or more tasks
+
+The first `$metis-plan-task` on an item is where its task breakdown is decided. Judge whether one plan → implement → review loop can realistically carry the whole item to done:
+
+- **Fits one task** — the common case. Plan the whole item; when it's built and approved, the item is complete.
+- **Needs several** — plan only the first task: the first coherent, independently reviewable slice. Name the remaining tasks so the decomposition is visible — the plan says what this task delivers and what the later ones will. That naming is the signal the implementer's scope report and `$metis-session-end` read to know the item isn't finished when this task is: the item stays under *To build*, its progress is recorded in `CURRENT.md`, and the next `$metis-plan-task` plans the next task against what remains.
+
+The split is a judgment, not a quota — don't manufacture several tasks for an item one loop can finish, and don't force a genuinely multi-loop item through as a single task. On a later call for an item already in progress, this determination is already made: read `CURRENT.md` and plan the next task, not the whole item again.
 
 ## Artifact shape
 
@@ -24,13 +34,11 @@ Files and test approach live inside the per-step content rather than as separate
 
 Sequencing is the point. A set of bullets that could be executed in any order is a decomposition, not a plan — the implementer still has to work out which bit unblocks which. Number the steps and make the dependency between them explicit when the order alone does not show it.
 
-Step granularity is a judgment call. A step that needs more than ~100 tokens of description is usually two steps; a step described in fewer than ~10 tokens is usually three steps hidden in a checkbox. The working test: can the implementer execute this step, verify it, and move on without reading the next step first? If no, it is not one step.
+The working test for one step: can the implementer execute it, verify it, and move on without reading the next step first? If not, it is not one step.
 
 ## Test approach without forced TDD
 
-Name the approach that fits the change. Tests-first earns its cost when the contract is sharp and known in advance — a pure function, a new endpoint with specified inputs and outputs, a migration's post-state. Tests-after is honest when the shape is itself the unknown — a refactor in progress, a spike, a UI pass where the assertion only comes from seeing the thing run. Some steps modify no behavior worth testing — a rename, a config change, a dependency bump — and the plan says so rather than manufacturing a test to preserve ritual.
-
-Pick the register per step, not per plan. A plan with one contract-shaped step and one refactor-shaped step is allowed to mix.
+Metis does not force TDD. Name the test approach that fits each step, and pick it per step rather than per plan — a plan with one contract-shaped step and one refactor-shaped step is allowed to mix. Some steps modify no behavior worth testing — a rename, a config change, a dependency bump — and the plan says so rather than manufacturing a test to preserve ritual.
 
 ## The verification command
 
@@ -56,13 +64,13 @@ This is the one upstream-facing register the plan carries. When a description's 
 
 ## Code exploration when the surface is unfamiliar
 
-Inline `Read` / `Glob` / `Grep` is the default for small lookups. A `metis-code-explorer` subagent dispatch earns its cost only when the surface is unfamiliar enough that planning would be guessing — an entry point the description names but does not bound, a refactor target whose call sites span modules, a layer the description touches whose shape neither the description nor `.metis/BUILD.md` describes.
+Inline `Read` / `Glob` / `Grep` is the default for small lookups. A `metis-code-explorer` subagent dispatch earns its cost only when the surface is unfamiliar enough that planning would be guessing — an entry point the description names but does not bound, a refactor target whose call sites span modules, a layer the description touches whose shape neither the description nor the linked docs describe.
 
 The report's file:line refs land in the plan's *Expected file changes* section. When a surprise comes back — a side effect the description's framing missed, an existing handler that already does part of the work — surface it as an upstream flag against the description rather than absorbing it into the plan. A description whose framing is wrong should be amended; planning around the wrongness is the silent-drift register.
 
 ## Research, when the corpus does not cover it
 
-When a plan step would have to commit to a technical choice the description and `.metis/BUILD.md` do not cover, dispatch the `metis-domain-researcher` subagent and plan against the result. The findings return inline; the recommendation flows into the plan step it informs.
+When a plan step would have to commit to a technical choice the description and the linked docs do not cover, dispatch the `metis-domain-researcher` subagent and plan against the result. The findings return inline; the recommendation flows into the plan step it informs.
 
 ## Sizing as feedback
 

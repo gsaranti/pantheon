@@ -1,66 +1,59 @@
 # Writing the build spec
 
-`.metis/BUILD.md` is a short, forward-looking architecture and build plan — roughly 1,500–4,500 tokens — written in the agent's own words from the reconciled corpus. The first vertical slice is specified in it, and the rest of the build leans on it. The job of this skill is to render one `.metis/BUILD.md` that condenses the corpus without restating it, and that commits to the architectural risks it is taking on.
+`/metis-build-spec` produces the pair of files the whole build runs against: `SYNTHESIS.md` — what is being built — and `BUILD.md` — the ordered backlog of items that build it. They are symbiotic: `SYNTHESIS.md` is the standing orientation any session reads to understand the project; `BUILD.md` is the work, tracked from *To build* to *Built*.
 
-Two failure modes pull against each other. A brief that transcribes the docs — paraphrased section by section, no synthesis across them — adds no judgment a fresh reader would not get more cheaply from `docs/` itself. A brief that skips the load-bearing calls — no named risks, no first slice, no shape for the data model — is too thin to steer the first implementation work and will be rewritten on first contact.
+An *item* is a backlog entry; a *task* is one plan → implement → review loop. The two often coincide — one task finishes one item — but a larger item can take several tasks across loops and sessions to complete. The backlog names items; `CURRENT.md` tracks the tasks that carry an in-progress item to done.
 
-## Read first
+Two failure modes pull against each other. A backlog of vague items — "build auth," "add billing" — is a table of contents, not a plan of work; the implementer re-derives the real work every time. A backlog that over-specifies — full designs, code sketches, every edge case enumerated up front — freezes decisions that belong to each item's own plan-and-implement loops, and goes stale the moment the first item reshapes the ground.
 
-- `.metis/SYNTHESIS.md` and `.metis/INDEX.md` if they exist — orientation artifacts over the reconciled corpus. Used to choose which source docs to re-open, not as the brief's content.
-- The source docs under `docs/` at the passages the brief will synthesize from. Open them at the cited sections rather than working off the orientation's paraphrase.
+## Finalizing SYNTHESIS.md
 
-For an existing-codebase project, the relevant code is loaded via `metis-code-explorer` subagent dispatches — see *Code exploration in existing-codebase mode* below — not by reading the source tree directly.
+`SYNTHESIS.md` answers *what are we building*. On a docs-first project, reconcile has already left an interim `SYNTHESIS.md`; rewrite it into its standing final form — the orientation that outlives reconcile and anchors every later session. On a prompt-seeded or existing-codebase project there is no prior synthesis; write it from the trailing prompt and what code exploration surfaces.
 
-## Synthesis-like opening
+Keep it an orientation, not an architecture textbook: what the system is, who it serves, the shape it takes — roughly 500–1,500 tokens. The reasoning behind any single task lives in the docs that task links to, not here. `SYNTHESIS.md`'s job is to place a reader so they can tell where each backlog task fits.
 
-`.metis/BUILD.md` opens with a concise synthesis-like entry — roughly 100–250 tokens — that says what is being built before the architecture details. This draws on `.metis/SYNTHESIS.md` but reframes for the architecture context: where `SYNTHESIS.md` is the standalone orientation read over the reconciled corpus, the build-spec opening is the architecture's elevator pitch — what the system is, who it serves, what shape it takes. Kept short on purpose; the substance of the architecture starts in the risk lead.
+## The backlog
 
-For a prompt-seeded project (no `docs/` corpus), the opening is drawn from the trailing prompt and the agent's own framing, not from a synthesis file.
+`BUILD.md` is two lists and nothing else:
 
-## Risk-first framing
+```markdown
+# BUILD.md
 
-Name the riskiest architectural decision after the synthesis opening, before committing to the details that depend on it. A brief that jumps straight from synthesis to data model has already bet on the decision underneath them; the reader cannot tell what the bet is or whether it held. Lead with the one call the rest of the architecture is most sensitive to — the system boundary that decides how much state lives server-side, the integration that forces a particular async shape, the identity model the downstream schema assumes — and state it committally.
+The build backlog. Items move from To build to Built as they complete;
+`.metis/CURRENT.md` names the one in flight and tracks its progress.
 
-Risk comes from the corpus, not from invention. The right risk to lead on is the largest resolved question, the most load-bearing constraint, or the thing downstream implementation will have to work around if the call turns out wrong. If no risk can be named, either the brief is premature or the corpus is still missing its sharp edges — surface that in the build spec rather than padding.
+## To build
 
-## Own words, not transcription
+### <Item title>
+<2–3 sentences: what this item delivers and what "done" looks like.>
+Docs: `docs/foo.md §Section`, `docs/bar.md`
 
-Restate the corpus's commitments in the brief's own synthesis. If a paragraph of `.metis/BUILD.md` could be replaced by a quote from `docs/`, it should be a link, not a copy — the value the brief adds is what the docs mean when held together, not what they said section-by-section. The test: with the source docs open next to the brief, can a reader tell what judgment the brief is making across them? If each paragraph just mirrors one doc section, no judgment is being made.
+### <Item title>
+…
 
-Where the corpus doesn't settle a call the brief has to make, name the assumption rather than writing through the gap. A reader should be able to tell what the brief inherited from the docs and what it decided on its own.
+## Built
 
-## Excerpt vs. summarize
+*(nothing yet)*
+```
 
-Summarize by default. Quote verbatim only when the exact words are load-bearing — a specific contractual constraint, a named exit condition, a clause the implementer must treat as literal. Every quote carries its source path inline (`` `docs/auth.md §Sessions` ``) so a reader can always drop back into the original. A paraphrase of a contractual commitment is a silent weakening; if the exact words matter downstream, quote them.
+After build-spec, every item sits under *To build* and *Built* is empty. Each item carries a title, a 2–3 sentence description, and links (via `INDEX.md`) to the docs that support building it. The description says what the item delivers and how you'd know it's done — enough for a later `/metis-plan-task` to plan against, not the plan itself.
 
-## Forward-looking, not backward
+The backlog and its order come from the corpus — or, for a delta, the code — not from invention. Where an item has to assume something the corpus doesn't settle, name the assumption in its description so a reader can audit the bet rather than inherit it silently.
 
-`.metis/BUILD.md` states what is being built. It does not describe the existing system. For an existing-codebase project, the brief describes the delta — what this build adds, changes, or replaces — and treats existing surfaces as context from the corpus, not as content to tour. System-state descriptions belong in reconcile artifacts under `.metis/`, not in the build spec.
+## Ordering is the work
 
-## What the brief covers
+The list is ordered, and the order is the architectural judgment this skill contributes. Sequence so each item builds on what precedes it, and so the load-bearing dependencies and the riskiest bets come early rather than surfacing late.
 
-The substantive territory: data model, module boundaries, integrations, testing approach, and the first vertical slice. These are topics to cover when the corpus speaks to them, not a mandated table of contents. Order follows the risk lens — lead with the area the most load-bearing decision sits in, then walk outward to what depends on it. A fixed section order that buries the architectural bet under standard headings fights the risk-first property.
+The first item is the first vertical slice: the thinnest end-to-end pass through the system that actually runs — one route, one write, one passing check — and, where it can, the one that exercises the riskiest architectural decision. The first thing built is then also the first test of the bet the rest of the backlog leans on. A backlog whose first item is a horizontal layer ("set up the data models") defers that proof; a vertical first slice front-loads it.
 
-If the corpus covers an area and the brief is silent on it, either include it or say why it is out of scope — silent omission lets drift start before the first task does.
+## Item granularity
 
-## The first vertical slice
+Aim for one item = one task: an item small enough that a single `/metis-plan-task` → implement → review pass completes it, and large enough to be worth that pass. The 1:1 is the goal, not a rule — when a capability honestly doesn't fit one clean loop, leave it as one item and let several tasks carry it across loops and sessions (`CURRENT.md` tracks the item's progress). Don't shatter the backlog into micro-items to force the 1:1, and don't cram a multi-loop capability into an item that pretends to be a single task.
 
-A named section in `.metis/BUILD.md`. This is what the first implementation session builds: the thinnest end-to-end pass through the system that actually runs — one route, one screen, one database write, one passing test, all in one deployable shape. The slice is specified concretely, not categorically: the specific endpoint, the specific entity written, the specific check that proves it end-to-end. A categorical slice ("a read path and a write path") reads like an architecture sketch; a concrete slice reads like a task worth picking up.
+On a large project, a coarse backlog refined as items approach beats enumerating months of work up front at a precision the first slice will invalidate.
 
-The slice earns its own section because it is the architecture's first real test. Where it can, the slice exercises the risk the brief led with — the first runnable pass then doubles as the first check on the architecture's load-bearing bet. If it cannot be named, the architecture has not committed enough to be built against yet.
+## Existing code and research
 
-## Code exploration in existing-codebase mode
+When the backlog is a delta on an existing codebase, dispatch `metis-code-explorer` once per architectural seam a task turns on, so the task's description and doc links point at the real surface it changes — e.g. *"extends the dedup layer at `src/billing/idempotency.py:42-71` to key on event-id."*
 
-When the brief is a delta on top of an existing codebase, dispatch the `metis-code-explorer` subagent eagerly — once per architectural seam the brief is about to commit on (auth shape, data model, integration surface, deployment topology). The report's file:line refs land in the `.metis/BUILD.md` section that turns on the seam — e.g., *"the existing dedup layer at `src/billing/idempotency.py:42-71` keys on event-type; this brief commits to extending it to event-id."*
-
-A `metis-code-explorer` subagent dispatch and a `metis-domain-researcher` subagent dispatch can both apply to one seam — what the existing code does is one question, what the right shape of the new commitment is may be a separate one. Keep them as two dispatches.
-
-## Research, when the corpus does not cover it
-
-When `.metis/BUILD.md` would commit to a technical choice the corpus does not specify — a library, an algorithm class, a system pattern — dispatch the `metis-domain-researcher` subagent. The findings return inline; the recommendation flows into the `.metis/BUILD.md` section that turns on the choice. No separate cite — the substance lives in the brief itself.
-
-## Sizing as feedback
-
-The ~1,500–4,500-token band fits most projects, but it is guidance, not a ceiling or a floor. A simple build honestly lands under that range; a very large one honestly lands over it. Padding a thin draft to hit the range, or cutting a necessary one, produces a worse brief, not a better-shaped one.
-
-The band earns its keep as a diagnostic. If a draft runs long without the scope to justify it, transcription is usually doing work synthesis should be doing — trimming excerpts and pushing detail back into the source docs recovers the range. If a draft runs short on a non-trivial project, the synthesis-opening, risk lead, or first slice has usually been skipped, leaving the reader unable to tell what has been committed to.
+When a task would commit to a technical choice the corpus does not settle — a library, an algorithm, a system pattern — dispatch `metis-domain-researcher`. The recommendation flows into that task's description; there is no separate note.

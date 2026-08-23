@@ -57,9 +57,10 @@ Relay the subagent's return:
 - **Verdict** — `approve`, `approve-with-nits`, or `reject-with-reasons`.
 - **Per-criterion results** — pass/fail with evidence, for each criterion the description and plan implied.
 - **Scope reduction findings** — whether the implementer's scope report honestly describes what's missing, and any reductions the implementer didn't surface.
+- **Regression findings** — existing behavior the diff broke or put at risk outside the task's own criteria; a confirmed regression drives `reject-with-reasons`.
 - **Code-quality notes** — separate from spec compliance.
 - **Next step**:
-  - `approve` / `approve-with-nits` — user commits/merges.
+  - `approve` / `approve-with-nits` — user commits/merges; `$metis-session-end` then moves the task to *Built* and advances the active-task pointer.
   - `reject-with-reasons` — back to `$metis-implement-task` with the reviewer's findings as the trailing prompt.
 
 If the subagent returns an "empty diff" finding instead of a review, pass it through as-is.

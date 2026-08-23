@@ -3,15 +3,16 @@
 This project uses Metis — a lightweight toolset for keeping a project's intent, status, and history legible across agent sessions.
 
 **State on disk** lives in `.metis/`:
-- `BUILD.md` — what we're building (forward-looking architecture brief).
-- `CURRENT.md` — session handoff. Read first on any new session.
-- `SYNTHESIS.md`, `INDEX.md`, `CONTRADICTIONS.md`, `QUESTIONS.md`, `RESOLVED.md` — reconciliation artifacts for the project's `docs/` corpus (created when one exists).
+- `SYNTHESIS.md` — what we're building (the standing orientation).
+- `BUILD.md` — the build backlog: tasks under *To build* / *Built*.
+- `CURRENT.md` — session handoff and the active-task pointer. Read first on any new session.
+- `INDEX.md`, `CONTRADICTIONS.md`, `QUESTIONS.md`, `RESOLVED.md` — reconciliation artifacts for the project's `docs/` corpus (created when one exists).
 - `config.yaml` — project name and Metis version pin.
 
 **Workflow primitives** (type `/metis-` for the full list):
 - `/metis-session-start` — load `.metis/CURRENT.md` and orient.
 - `/metis-reconcile` — read `docs/`, surface contradictions and open questions.
-- `/metis-build-spec` — produce `.metis/BUILD.md`.
+- `/metis-build-spec` — finalize `.metis/SYNTHESIS.md` and produce the `.metis/BUILD.md` backlog.
 - `/metis-plan-task`, `/metis-implement-task`, `/metis-review-task` — the per-task loop.
 - `/metis-session-end` — update `.metis/CURRENT.md` for next session.
 

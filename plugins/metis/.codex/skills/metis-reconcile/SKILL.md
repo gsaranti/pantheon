@@ -31,7 +31,7 @@ This skill's `references/reconciling-docs.md` — read before drafting any of th
 
 Four files in `.metis/`, all pre-created as stubs by the preflight so they exist before any write and `Edit` can target them on the first run.
 
-**Cadence — write across the passes, not in a terminal batch.** Per this skill's `references/reconciling-docs.md` the artifacts take shape *while* you read: `INDEX.md` is the concept map built during the first pass (an index under construction is what makes terminology drift surface), and `SYNTHESIS.md` is the own-words summary whose not-yet-writable sentences force out `Q` items. `CONTRADICTIONS.md` and `QUESTIONS.md` accrue as items surface during the cross-referential read. Deferring all four to one sweep after the last doc is the sequential-skim failure mode the reference warns against — it reads less than it looks.
+**Cadence — write across the read, not in a terminal batch.** The artifacts take shape as you read: `INDEX.md` and `SYNTHESIS.md` grow as concepts and gaps surface, and `CONTRADICTIONS.md` / `QUESTIONS.md` accrue as items are found. Writing incrementally keeps reruns cheap — `Edit` against a file that already exists rather than a full `Write` re-emitting unchanged content — which is what the rest of this section assumes.
 
 Write each artifact in its own step, and `Read` a file before the first `Write`/`Edit` that touches it — Claude Code refuses to overwrite a file it has not read this session, so a read-then-write keeps every write valid on the first attempt and isolates any failure to a single file.
 

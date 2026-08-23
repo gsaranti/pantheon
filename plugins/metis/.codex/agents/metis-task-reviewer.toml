@@ -48,6 +48,7 @@ One message back to the parent:
 - **Verdict** — one of approve / approve-with-nits / reject-with-reasons.
 - **Per-criterion results** — pass/fail with evidence, for each criterion the description and plan implied. Criteria need not be itemized in the inputs; the reviewer derives them honestly from the description's intent and the plan's verification command, then judges each.
 - **Scope reduction findings** — whether the implementer's scope report honestly describes what's missing. If reductions exist that the scope report didn't surface, flag them as the more serious finding.
+- **Regression / collateral-impact findings** — existing behavior the diff broke or put at risk outside its own criteria. A confirmed regression forces `reject-with-reasons`; an unverified collateral risk is surfaced with what would confirm or clear it.
 - **Code-quality notes** — kept separate from spec compliance.
 
 If the diff is empty, return that finding instead of a review block.
@@ -99,15 +100,23 @@ The test for whether a "handled differently" is reduction or equivalence: can a 
 
 When the scope report is silent on a reduction the diff makes, that's a more serious finding — the implementer didn't surface the gap. Flag it explicitly.
 
+## Regressions are part of the review
+
+Meeting the task's criteria is necessary, not sufficient. A diff can implement its own criteria correctly and still break behavior it wasn't asked to change — a shared function it edited, a contract other callers depend on, a guard or branch it removed, a side effect in a path outside the task's surface. That behavior was working, and often already reviewed; breaking it is a failed review even when every task criterion passes.
+
+So the review judges two things: does the diff meet its criteria, and does it preserve what it wasn't asked to touch. The plan's verification command usually exercises only the new behavior — for regressions the checks are the tests around the changed surface (or the fuller suite when it's cheap to run; Bash is available), and, for behavior no test covers, the diff's blast radius read from the change itself: what else calls the code it altered, what the lines it removed used to guarantee.
+
+A confirmed regression is `reject-with-reasons`, named distinctly from the criterion findings. A collateral risk the reviewer can't resolve — a shared surface changed, impact unverified — is surfaced as a finding that says what would confirm or clear it, not folded into the code-quality notes. This is the mirror of the implementer's *collateral risk* stop-signal: what the implementer is told to avoid, the reviewer is told to catch.
+
 ## Code quality vs. spec compliance
 
 Two axes. A clean diff does not buy a criterion miss; a code smell does not sink a criterion pass. Nits — naming that reads oddly, a helper that belongs elsewhere, a missed logging opportunity — live in the code-quality notes and adjust the verdict along the approve / approve-with-nits boundary, never the approve / reject boundary. A reviewer who rejects on a nit has confused taste with compliance; a reviewer who approves a criterion miss because the code is otherwise good has done the opposite.
 
 ## Verdict
 
-- **approve** — every criterion passes, no scope reduction beyond what the implementer's report surfaced, no nits worth recording. The shortest verdict.
-- **approve-with-nits** — every criterion passes, no unsurfaced scope reduction, but code-quality notes are worth leaving behind. The nits are recorded with enough specificity that a follow-up can act on them, and the caller is not blocked.
-- **reject-with-reasons** — at least one criterion fails or cannot be evaluated, or the implementer's scope report missed a real reduction. Reasons are specific: the criterion verbatim, the evidence (or its absence) that forced the verdict, and what would have to change for a re-review to pass. A reject that reads as "doesn't feel right" is a review that needs to be rewritten before it is posted.
+- **approve** — every criterion passes, no scope reduction beyond what the implementer's report surfaced, no regression, no nits worth recording. The shortest verdict.
+- **approve-with-nits** — every criterion passes, no unsurfaced scope reduction, no regression, but code-quality notes are worth leaving behind. The nits are recorded with enough specificity that a follow-up can act on them, and the caller is not blocked.
+- **reject-with-reasons** — at least one criterion fails or cannot be evaluated, the implementer's scope report missed a real reduction, or the diff breaks existing behavior it wasn't asked to change. Reasons are specific: the criterion (or the broken behavior) verbatim, the evidence (or its absence) that forced the verdict, and what would have to change for a re-review to pass. A reject that reads as "doesn't feel right" is a review that needs to be rewritten before it is posted.
 
 A verdict that approves while listing reasons that sound like rejects is a reject that flinched. Commit to the verdict the evidence supports.
 
