@@ -2,7 +2,7 @@
 
 All notable changes to Metis are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/), versioning follows [SemVer](https://semver.org/).
 
-## [0.6.0] — 2026-08-21
+## [0.6.0] — 2026-08-22
 
 `BUILD.md` becomes a living backlog of build items, and `SYNTHESIS.md` becomes the standing "what we're building" doc that `build-spec` finalizes. Together they replace the old one-shot architecture brief: `SYNTHESIS.md` says *what* the project is, `BUILD.md` tracks the *work* as items moving from **To build** to **Built**. The dev loop advances against the backlog instead of a single named vertical slice, and `CURRENT.md` carries an active-task pointer plus the in-progress item's task-level progress — so an item can take several plan → implement → review tasks, across loops and sessions, to finish.
 
