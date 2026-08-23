@@ -45,7 +45,7 @@ The free-text after the command is the planning prompt, and it is optional. When
 
 ## Return
 
-The plan, in chat, with the shape from `references/planning-a-task.md`.
+The plan, in chat, with the shape from `references/planning-a-task.md`. When this is the first plan for an item that needs more than one task, the plan also names the item's remaining tasks, so `/metis-session-end` can record that finishing this task does not finish the item.
 
 After the plan: one line on the next step (`/metis-implement-task` to execute), and a tip: *"For Claude Code's native plan-mode review UI, run this in plan mode (Shift+Tab) before invoking."*
 

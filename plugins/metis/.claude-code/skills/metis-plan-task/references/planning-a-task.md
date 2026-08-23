@@ -11,6 +11,15 @@ Two failure modes pull against each other. Over-planning prescribes every keystr
 - `.metis/SYNTHESIS.md` and `.metis/INDEX.md` — expected to be loaded by `/metis-session-start`. `SYNTHESIS.md` places the item in what's being built; `INDEX.md` maps a concept the item names to its source-doc path.
 - The source-doc passages the item links or points at (e.g. "implement signature verification" → `docs/security.md §Webhook verification`). The architectural reasoning the plan must not silently work against lives in these docs, not in `BUILD.md`.
 
+## One item, one or more tasks
+
+The first `/metis-plan-task` on an item is where its task breakdown is decided. Judge whether one plan → implement → review loop can realistically carry the whole item to done:
+
+- **Fits one task** — the common case. Plan the whole item; when it's built and approved, the item is complete.
+- **Needs several** — plan only the first task: the first coherent, independently reviewable slice. Name the remaining tasks so the decomposition is visible — the plan says what this task delivers and what the later ones will. That naming is the signal the implementer's scope report and `/metis-session-end` read to know the item isn't finished when this task is: the item stays under *To build*, its progress is recorded in `CURRENT.md`, and the next `/metis-plan-task` plans the next task against what remains.
+
+The split is a judgment, not a quota — don't manufacture several tasks for an item one loop can finish, and don't force a genuinely multi-loop item through as a single task. On a later call for an item already in progress, this determination is already made: read `CURRENT.md` and plan the next task, not the whole item again.
+
 ## Artifact shape
 
 The plan, presented in chat as structured markdown, with three top-level sections:
