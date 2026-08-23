@@ -1,11 +1,11 @@
 ---
 name: metis-build-spec
-description: Produce BUILD.md — the project's forward-looking architecture brief.
+description: Produce SYNTHESIS.md (final form) and BUILD.md (the ordered backlog of build items).
 ---
 
 # $metis-build-spec
 
-Produce `.metis/BUILD.md`.
+Produce the build's two standing files: `.metis/SYNTHESIS.md` in its final form (what is being built) and `.metis/BUILD.md` (the ordered backlog of items that build it).
 
 ## Preflight
 
@@ -34,7 +34,10 @@ This skill's `references/writing-build-spec.md` — read before drafting.
 
 ## Write scope
 
-One file: `.metis/BUILD.md`.
+Two files:
+
+- **`.metis/SYNTHESIS.md`** — rewritten to its final standing form. When it already exists (docs-first, from reconcile), `Read` it before the `Write` so the overwrite succeeds on the first attempt.
+- **`.metis/BUILD.md`** — created: the ordered backlog, every item under *To build*, *Built* empty.
 
 ## Invocation prompt
 
@@ -44,6 +47,6 @@ Trailing prompt: see this skill's `references/command-prompts.md`.
 
 One message to the user:
 
-- **Path written** — `.metis/BUILD.md`, with one-line summary of the synthesis-like opening and the risk lead.
-- **Open assumptions** — anything the brief committed to that the corpus did not settle, surfaced so the user can audit the bet before implementation begins.
-- **Next step** — `$metis-plan-task "<description of what to build first>"`. The first vertical slice in `.metis/BUILD.md` is the natural target.
+- **Paths written** — `.metis/SYNTHESIS.md` (finalized) and `.metis/BUILD.md`, with the item count and a one-line naming of the first item.
+- **Open assumptions** — anything an item committed to that the corpus did not settle, surfaced so the user can audit the bet before implementation begins.
+- **Next step** — `$metis-plan-task "<first item title>"`. The first item under *To build* is the natural target.

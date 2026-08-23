@@ -22,6 +22,8 @@ A plan or description present in conversation context. It can come from any of:
 
 If none of these are present, ask the user before proceeding. Implementing against an unstated brief is the silent-drift failure mode this skill exists to avoid.
 
+The plan may cover one task toward a larger `BUILD.md` item, not the whole item. Implement the planned task and let the scope report name what remains of the item; don't widen to finish the entire item in one pass — that's the scope creep the redline below guards against.
+
 ## Load (task-specific)
 
 - The code the task is changing, on demand as implementation proceeds. Confined to surfaces named in the plan's expected file changes — widening goes in the scope report.

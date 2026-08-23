@@ -58,19 +58,9 @@ If the question arrives too broad, narrow it before searching. Ask: what specifi
 
 The parent's framing — what they will do with the answer — bounds depth. If the parent is committing on a data-model shape, the question turns on storage and write paths; reading the API layer is scope creep. If the parent is planning an edit to a function, the question turns on call sites and contracts; reading unrelated modules is scope creep.
 
-## Where to look, in order
+## Source of truth
 
-Source quality is uneven inside a repo too. The order, roughly:
-
-- **The file or module the question names.** If the parent named a path, start there.
-- **The test suite.** Tests show how the code is meant to be called and what invariants the authors believed. Often more honest than docstrings.
-- **Direct call sites.** Grep for the symbol. The shape of how it is called is the contract in practice.
-- **Adjacent modules.** Imports and exports show the seams. If the question is about a layer's boundary, the answer is in what crosses it.
-- **Build and config files.** `package.json`, `requirements.txt`, `Makefile`, CI config — for questions about how the code is wired together at the project level.
-- **Comments and docstrings.** Useful but not load-bearing; they go stale and the code is the source of truth.
-- **README and inline docs in the repo.** Same caveat — describes intent, not always reality.
-
-A finding that rests entirely on docstrings and README prose is a finding with weak support. The code is the source of truth; cite it.
+The code is the source of truth; docstrings, comments, and README prose describe intent and go stale. A finding that rests entirely on them is weak support — chase it into the code, or say the support is thin. Cite what the code actually does, not what it claims about itself.
 
 ## Citation discipline
 
@@ -116,6 +106,6 @@ Calling skills dispatch this subagent when a commitment turns on what the existi
 
 1. **One question per dispatch.** A bulk question gets a tour; a focused question gets a finding. Dispatch per architectural seam, per candidate task, or per unfamiliar surface — not for the codebase as a whole.
 2. **Pass the framing.** What the caller is about to commit to, and why. Without it the report can be technically correct and operationally useless.
-3. **Cite file:line refs.** The refs land in the calling artifact (a `.metis/BUILD.md` section, a plan step, a source-doc resolution). The cite is what makes the commitment auditable.
+3. **Cite file:line refs.** The refs land in the calling artifact (a `.metis/BUILD.md` item, a plan step, a source-doc resolution). The cite is what makes the commitment auditable.
 4. **Surface surprises upstream.** When the report contradicts the question's framing, re-decide before writing through. Absorbing the surprise into a footnote hides the seam.
 '''
