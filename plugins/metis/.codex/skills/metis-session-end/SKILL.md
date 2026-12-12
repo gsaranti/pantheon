@@ -1,11 +1,11 @@
 ---
 name: metis-session-end
-description: Update .metis/CURRENT.md with the session handoff.
+description: Update .metis/CURRENT.md with the session handoff, and move any completed item to Built in .metis/BUILD.md.
 ---
 
 # $metis-session-end
 
-Close out the session: rewrite `.metis/CURRENT.md`.
+Close out the session: rewrite `.metis/CURRENT.md`, and move any item completed this session to *Built*.
 
 ## Preconditions
 
@@ -14,8 +14,8 @@ Close out the session: rewrite `.metis/CURRENT.md`.
 ## Load
 
 - The current `.metis/CURRENT.md`.
-- `.metis/BUILD.md`, when an item was completed this session — so the finished item can move to *Built* and the active-task pointer can advance. `Read` it before the `Edit`.
-- The session's in-flight state from conversation context — what just happened, what was decided, what is queued, any plan or scope report mid-flow, and any review verdicts.
+- `.metis/BUILD.md`, when an item was completed this session.
+- The session's in-flight state from conversation context — what happened, what was decided, what is queued, and any plan, implementation return, or review verdict.
 
 ## Do not load
 
@@ -28,14 +28,12 @@ This skill's `references/session-handoff.md` — read before writing the handoff
 
 ## Write scope
 
-- **`.metis/CURRENT.md`** — full rewrite. The handoff is the cumulative summary of session state, not an append log.
-- **`.metis/BUILD.md`** — only when an *item* is fully complete (its last task review-approved) this session: a surgical `Edit` moving that item from *To build* to *Built*. An item still in progress stays put; its progress is recorded in `CURRENT.md` instead. Nothing else in the file changes.
+- **`.metis/CURRENT.md`** — full rewrite. The handoff is the cumulative state, not an append log.
+- **`.metis/BUILD.md`** — only to move a completed item from *To build* to *Built*, as a surgical `Edit`. Nothing else in the file changes.
 
 ### Do not write to
 
-- Other `.metis/` files.
-- `docs/`.
-- `.claude/`.
+- Other `.metis/` files, `docs/`, `.claude/`.
 
 ## Invocation prompt
 
@@ -44,6 +42,5 @@ Trailing prompt: see this skill's `references/command-prompts.md`.
 ## Return
 
 - **Handoff summary** — the blocks of the new `CURRENT.md`, rendered inline.
-- **Backlog updates** — any item moved to *Built* and the new active item; for an item still in progress, the next step recorded in *Current state*. "No change" if nothing advanced.
-- **Pending decisions** — any architectural choice made this session that should be remembered next time but wasn't captured (in the docs, in code, or in a commit message). Surfaced as a flag for the user.
-- **Next step** — typically the session ends here.
+- **Backlog updates** — any item moved to *Built* and the new active item; for an item still in progress, its next task. "No change" if nothing advanced.
+- **Pending decisions** — any architectural choice made this session that should be remembered but wasn't captured in the docs, the code, or a commit message. Surfaced as a flag for the user.

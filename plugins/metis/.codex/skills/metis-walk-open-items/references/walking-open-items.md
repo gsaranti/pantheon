@@ -4,10 +4,6 @@ An open item is a captured entry in `.metis/CONTRADICTIONS.md` or `.metis/QUESTI
 
 Two failure modes pull against each other: resolving too eagerly, so the agent picks a side the docs do not actually commit to; and punting every item back to the user with no real thinking, so the walk reverts to the user explaining every call from scratch.
 
-## Read first
-
-- The one open item being walked, and the source-doc passages it cites. Re-open the source at the cited section so the walk is not working off a paraphrase that has since drifted.
-
 ## Reading the item before proposing anything
 
 An open item arrives pre-framed by the reconcile pass: quoted passages, a neutral sentence naming the disagreement or gap. Start from the captured framing, but verify the cited passages still say what the item claims. When the quoted text has been rewritten, renamed, or dropped since capture, the item is **stale** — the walk cannot honestly resolve a framing the docs no longer make. Mark the status, note what changed, and leave re-capture to the next reconcile.
@@ -40,15 +36,11 @@ The shape of the menu follows the register:
 
 `defer` and `quit` are text commands the user can type at any prompt; they don't need to appear as menu letters every time. The menu is for the *resolution choice*, not for navigation.
 
-The user types the letter (A / B / C / D as the case may be) for a labeled option, or types a free-text answer that overrides the menu, or types `defer` / `quit`. The agent waits for the response — no timeout, no chaining — before opening the next item.
+The user types the letter for a labeled option, a free-text answer that overrides the menu, or `defer` / `quit`.
 
 ## Research, when a question is technically researchable
 
-Some questions in `.metis/QUESTIONS.md` are factual gaps the open web can settle, not preference calls. When the question is technically researchable, dispatch the `metis-domain-researcher` subagent rather than punting to the user.
-
-The judgment for *researchable* vs. *user-only*: if the answer would be the same regardless of who you asked (a fact, a benchmark, a published recommendation), it is researchable. If the answer depends on project preferences, business constraints, or values the corpus has not stated, it is the user's to make. A library comparison is researchable; *which library do we want* is the user's call.
-
-The subagent returns its findings inline — no file is written. The substance of the answer goes into the source doc; the `.metis/RESOLVED.md` pointer notes that the resolution turned on research, without citing a research note (there isn't one to cite).
+When a question in `.metis/QUESTIONS.md` is a factual gap the open web can settle rather than a preference call, dispatch `metis-domain-researcher` instead of punting to the user. The substance of the answer goes into the source doc; the `.metis/RESOLVED.md` pointer notes that the resolution turned on research.
 
 ## Asking the user vs. deciding
 

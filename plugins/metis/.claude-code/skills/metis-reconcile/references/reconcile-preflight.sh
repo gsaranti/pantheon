@@ -2,7 +2,7 @@
 #
 # metis-reconcile/references/reconcile-preflight.sh
 #
-# Mechanical preflight for /metis-reconcile. Reports the shape of the
+# Mechanical preflight for the metis-reconcile skill. Reports the shape of the
 # docs/ corpus so the skill can plan its read.
 #
 # Output: key=value lines on stdout. Exits non-zero if docs/ is missing.
@@ -113,7 +113,7 @@ if [[ ! -f .metis/SYNTHESIS.md ]]; then
   cat > .metis/SYNTHESIS.md <<'EOF'
 # Synthesis
 
-*One-page own-words summary of what is being built. Written by /metis-reconcile.*
+*One-page own-words summary of what is being built. Written by reconcile.*
 
 (reconcile has not run yet)
 EOF
@@ -123,7 +123,7 @@ if [[ ! -f .metis/INDEX.md ]]; then
   cat > .metis/INDEX.md <<'EOF'
 # Index
 
-*Concept → file:section map. Written by /metis-reconcile.*
+*Concept → file:section map. Written by reconcile.*
 
 (no entries yet)
 EOF

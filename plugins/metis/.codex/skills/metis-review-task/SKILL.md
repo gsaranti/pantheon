@@ -1,66 +1,53 @@
 ---
 name: metis-review-task
-description: Dispatch the metis-task-reviewer subagent to judge a diff against the task description and plan. Returns a verdict with per-criterion evidence.
+description: Dispatch the metis-task-reviewer subagent to judge a diff against the task's description, plan, and scope report. Returns a verdict with per-criterion evidence.
 ---
 
 # $metis-review-task
 
-Dispatch the `metis-task-reviewer` subagent to review one implementation against the description and plan it was meant to satisfy.
-
-## Arguments
-
-- **Trailing prompt** — optional. Augments the dispatch prompt per the command-prompts convention (e.g., narrowing the diff range, flagging a specific concern).
+Dispatch the `metis-task-reviewer` subagent to review one implementation against the task it was meant to deliver.
 
 ## Context expected
 
-The parent collects what the reviewer needs from conversation context before dispatching:
+From conversation context, or rehydrated from `.metis/CURRENT.md` via `$metis-session-start`:
 
-- The **description** the work was implemented against — from this session's chat history, or rehydrated from `.metis/CURRENT.md` via `$metis-session-start`.
-- The **plan**, if one was produced — same sources.
-- The implementer's **scope report** — produced by `$metis-implement-task` at the close of implementation; in chat history or in `.metis/CURRENT.md`.
+- The **description** the work was implemented against.
+- The **plan**, if one was produced — including its *Task scope* when the task covers part of an item.
+- The implementer's **return** — start commit, files changed, scope report, item status.
 
-If any of these are missing, ask the user before dispatching. Reviewing an unstated brief is the silent-drift mirror of implementing one.
+If the description or the scope report is missing, ask the user before dispatching — reviewing an unstated brief is the mirror of implementing one.
 
 ## Preflight
 
-Run this skill's `references/review-task-preflight.sh`. It exits non-zero if the working directory isn't a git repo. On success it reports two fields:
+Run this skill's `references/review-task-preflight.sh`, passing the implementer's start commit (a SHA, or `empty`) as its argument when known. It resolves the diff base itself and reports:
 
-- `BASELINE` — the branch the implementation diverges from. First existing of `main`, `master`, `origin/main`, `origin/master`; empty if none exist (the subagent then reviews only uncommitted changes).
-- `DIFF_PRESENT` — `yes` if there are uncommitted changes or commits ahead of `BASELINE`; `no` otherwise.
+- `DIFF_BASE` — what the subagent diffs the working tree against: the start commit; the empty tree for a task begun before the repository's first commit; otherwise the merge-base with `main` / `master` (or their `origin/` forms); otherwise `HEAD`, with a warning on stderr that committed work is out of scope.
+- `DIFF_PRESENT` — `yes` if, outside any `.metis/` directory, the working tree differs from `DIFF_BASE` or untracked files exist.
 
-If `DIFF_PRESENT=no`, surface an "empty diff" finding without dispatching — no implementation work to judge.
+Settle the boundary before reading `DIFF_PRESENT`:
+
+- **Outside a git repo** (non-zero exit) — stop and say so.
+- **Start commit rejected** (non-zero exit: it doesn't resolve, or is no longer an ancestor of `HEAD`, typically after a rebase) — ask the user for the commit the task now starts from and re-run with it. Don't fall back to the branch diff.
+- **Fallback warning** — ask for the start commit and re-run with it.
+- **No start commit, and earlier tasks of the same item are committed on the branch** — the branch diff includes their work: ask where this task began and re-run with it.
+
+Then, if `DIFF_PRESENT=no`, return an "empty diff" finding without dispatching.
 
 ## Subagent dispatch
 
-Dispatch the `metis-task-reviewer` subagent with a single structured prompt containing:
-
-- The description.
-- The plan, if one was produced.
-- The implementer's scope report.
-- The `BASELINE` from the preflight (the branch the subagent should diff against).
-- Any trailing prompt the user passed to this skill, verbatim.
-
-The subagent reads the git diff itself; the parent does not need to embed it.
+One structured prompt carrying the description, the plan, the implementer's return, `DIFF_BASE`, and the trailing prompt verbatim. The subagent computes the diff itself.
 
 ## Write scope
 
-This command writes nothing.
+None.
 
 ## Invocation prompt
 
-Trailing prompt: forwarded verbatim to the subagent.
+Forwarded verbatim to the subagent (e.g., narrowing the diff range, flagging a specific concern).
 
 ## Return
 
-Relay the subagent's return:
+Relay the subagent's review as returned (or its "empty diff" finding as-is), then the next step:
 
-- **Verdict** — `approve`, `approve-with-nits`, or `reject-with-reasons`.
-- **Per-criterion results** — pass/fail with evidence, for each criterion the description and plan implied.
-- **Scope reduction findings** — whether the implementer's scope report honestly describes what's missing, and any reductions the implementer didn't surface.
-- **Regression findings** — existing behavior the diff broke or put at risk outside the task's own criteria; a confirmed regression drives `reject-with-reasons`.
-- **Code-quality notes** — separate from spec compliance.
-- **Next step**:
-  - `approve` / `approve-with-nits` — user commits/merges; `$metis-session-end` then moves the task to *Built* and advances the active-task pointer.
-  - `reject-with-reasons` — back to `$metis-implement-task` with the reviewer's findings as the trailing prompt.
-
-If the subagent returns an "empty diff" finding instead of a review, pass it through as-is.
+- `approve` / `approve-with-nits` — the user commits/merges; `$metis-session-end` records the task done and, when it was the item's last task, moves the item to *Built*.
+- `reject-with-reasons` — back to `$metis-implement-task` with the reviewer's findings as the trailing prompt.

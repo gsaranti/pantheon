@@ -1,69 +1,33 @@
 # Doing domain research
 
-Domain research is filling a technical gap the user's docs do not cover — what library to use, what algorithm class fits, what the standard pattern is for a class of problem. The job of this skill is to do that work in a way the user can actually act on: scoped tightly enough to finish, honest about what it found and what it did not, anchored to the project's stated constraints rather than to the topic in the abstract.
+Domain research fills a technical gap the project's docs don't cover — what library to use, what algorithm class fits, what the standard pattern is for a class of problem — in a form the user can act on: scoped tightly enough to finish, honest about what it found and didn't, and anchored to the project's constraints rather than to the topic in the abstract.
 
-Two failure modes pull against each other. Underdelivering — three sources, surface-level summary, a recommendation a thoughtful guess would have produced — wastes the round-trip and teaches the user that research is a token sink. Overcommitting — picking a winner the evidence does not support, hiding legitimate alternatives, presenting a partial view as definitive — gets technically-sound findings rubber-stamped by users who can't independently judge the call. The first underdelivers; the second oversells.
+Two failure modes pull against each other. Underdelivering — three sources, a surface-level summary, a recommendation a thoughtful guess would have produced — wastes the round-trip. Overcommitting — picking a winner the evidence doesn't support, hiding legitimate alternatives, presenting a partial view as definitive — gets findings rubber-stamped by users who can't independently judge the call.
 
-## Scoping the question
+## Sub-questions
 
-A good research question fits in one sentence and decomposes into three to seven sub-questions that each have observable answers. "What's the best way to detect highlight moments in gameplay video?" is a research question. "What's a good video stack?" is not — it has no observable answer.
+The decomposition is the work: sub-questions that each have an observable answer. *"What's the best way to detect highlight moments in gameplay video?"* decomposes into which signals indicate a highlight, which detectors run on commodity hardware, which integrate with the user's frame source, and what false-positive rates the published approaches report. *"What's a good video stack?"* has no observable answer. If the parent passed a decomposition, work from it.
 
-The decomposition is the work. *What signals indicate a highlight (audio peaks, scene changes, kill events)? Which detectors run on commodity hardware? Which integrate with the user's frame source? What's the false-positive rate of the published approaches?* Each sub-question has an answer the investigation can land on. A sub-question whose answer is "depends" is not yet decomposed; push one level deeper before searching.
+## Citations
 
-If the parent skill arrives with the question already decomposed, accept the decomposition. If not, decompose first and surface the sub-questions before searching — a decomposition the user disagrees with would have wasted the search anyway.
+Every concrete claim cites a source: a URL plus a retrieval date — `https://ffmpeg.org/ffmpeg-filters.html#scenedetect (retrieved 2026-04-27)`. A claim without one is a guess that reads as authoritative because the surrounding text is cited; when the evidence is weaker than the claim, weaken the claim. A finding that rests only on forum posts, blogs, or a vendor's claims about its own product is weak support — say so.
 
-## Source quality
+## Tradeoffs, not preferences
 
-Source quality is uneven, and the report's credibility rests on it. Official docs and the project's own source outweigh vendor marketing (never load-bearing for capability claims) and a vendor's benchmarks of its own product. A finding that rests entirely on forum and blog posts is weak support — say so rather than presenting it as settled.
-
-## Citation discipline
-
-Every concrete claim cites a source. Format: a URL plus a retrieval date in parentheses — `https://ffmpeg.org/ffmpeg-filters.html#scenedetect (retrieved 2026-04-27)`. The retrieval date is what makes the claim auditable; the page may have changed since.
-
-A claim with no citation is a guess. A guess in research-register prose is the worst shape — it reads as authoritative because the surrounding text is. When the evidence is weaker than the claim demands, weaken the claim.
-
-## Surfacing tradeoffs, not preferences
-
-For each option, name what it costs and what it forecloses, not whether you "like" it. "FFmpeg's scenedetect is fast and well-tested but only detects visual cuts, missing audio-driven highlights" describes a real tradeoff. "FFmpeg's scenedetect is the best choice" describes a preference dressed as a finding.
-
-The recommendation, if the evidence supports one, is the *last* paragraph, not the first. A reader who reaches it should already understand why they would or wouldn't agree — the recommendation's job is to commit to one, not to persuade.
+Each option names what it costs and what it forecloses. "FFmpeg's scenedetect is fast and well-tested but only detects visual cuts, missing audio-driven highlights" is a tradeoff; "scenedetect is the best choice" is a preference dressed as a finding. By the time a reader reaches the recommendation, they should already see why they would or wouldn't agree.
 
 ## Calibrating confidence
 
-Confidence is a separate field from the recommendation. The standards:
+- **High** — multiple independent sources agree, the project's constraints are clear and honored, no significant unknowns.
+- **Medium** — sources mostly agree but differ on edges, or the constraints favor a non-obvious choice, or one significant unknown remains. Surface the edge.
+- **Low** — sources conflict materially, or the constraints make the standard answer wrong with no clear alternative, or several significant unknowns remain. The user is the tiebreaker.
 
-- **High** — multiple independent sources agree, the project's constraints are clear and honored, no significant unknowns. The recommendation is what the evidence says.
-- **Medium** — sources mostly agree but disagree on edges, or the project's constraints favor a non-obvious choice, or one significant unknown remains. The recommendation is the best read of the evidence; surface the edge.
-- **Low** — sources conflict materially, or the constraints make the standard answer wrong without a clear alternative, or multiple significant unknowns. The recommendation is the best the investigation could do; the user is the tiebreaker.
-
-A recommendation with high confidence and only one source is calibration error. A recommendation with low confidence and ten sources is also calibration error — the unknowns are doing the work, not the source count.
+High confidence on one source is a calibration error; so is low confidence on ten — the unknowns are doing the work, not the source count.
 
 ## Anchoring to the project
 
-The project's constraints are not flavor text. "Open-source only" eliminates proprietary options no matter how well they perform. "Must work offline" eliminates cloud APIs no matter how integrated. A recommendation that ignores a stated constraint is not a research finding — it is the agent overriding the user's call.
-
-When the constraints make the globally-best answer unworkable, say so explicitly and recommend the constrained-best alternative. *"On global merit, X. Given the project's offline constraint, Y is the better fit; X is unavailable."* The user can then weigh whether the constraint is worth the gap.
-
-## The return shape
-
-The return is a single structured report back to the parent. It has these sections, in order:
-
-- **Question** — verbatim from the parent (or the subagent's restatement if the parent passed it bare).
-- **Originating context** — why the question is being asked. One paragraph.
-- **Sub-questions** — the decomposition the investigation worked from.
-- **Findings** — per sub-question, what the evidence says, with citations.
-- **Options** — the alternatives considered, each with what it costs and what it forecloses.
-- **Recommendation** — one to two sentences. Names the recommended option and the single biggest factor that would shift it.
-- **Confidence** — high / medium / low, with one line on what would shift it.
-- **Open questions** — anything the investigation could not settle. Empty list is `(none)`, not a missing section.
-- **Sources** — every URL cited above, with retrieval dates.
+The project's constraints are not flavor text. "Open-source only" eliminates proprietary options however well they perform; "must work offline" eliminates cloud APIs. A recommendation that ignores a stated constraint is the agent overriding the user's call. When the constraints rule out the globally best answer, say so and recommend the constrained best: *"On global merit, X. Given the offline constraint, Y; X is unavailable."*
 
 ## Sizing as feedback
 
-A useful return is roughly 1,500–4,500 tokens — enough for the findings to carry their support, not so much that the parent has to wade through scope creep. Less is usually under-investigation. More is usually a question that wanted to be split into multiple dispatches, or an investigation that wandered into adjacent topics. If the report is past that range and the recommendation is still hedged, the question was too broad. Split it and re-run.
-
-## Dispatching from a calling skill
-
-The dispatching skill passes the question and project constraints; the subagent returns findings inline; the dispatching skill applies the findings to whatever artifact prompted the dispatch (a source-doc update, a `BUILD.md` item or `SYNTHESIS.md`, a task-plan note).
-
-The dispatching skill decides whether the question is research-worthy. Reserve "ask the user" for what research cannot resolve — preference calls, business constraints, value judgments.
+Roughly 1,500–4,500 tokens — enough for the findings to carry their support. Less is usually under-investigation. More, with the recommendation still hedged, is a question that wanted splitting — name the split under *Open questions*.

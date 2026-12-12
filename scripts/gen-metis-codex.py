@@ -14,7 +14,14 @@ follows Codex's "self-contained skill folder" convention:
     skill folder (so local references/, including any scripts living
     there, ride along intact), with ${CLAUDE_PLUGIN_ROOT}/references/...
     paths in SKILL.md rewritten to point at the skill's local references/
-    copy of each shared reference file.
+    copy of each shared reference file, and Claude `/metis-X` commands
+    rewritten to Codex `$metis-X` in markdown. Every other file (scripts,
+    templates) is copied untouched and must not name a command in either
+    form: user-facing command text lives in markdown assets the scripts
+    print (e.g. init.sh's current-stub.md), so it is rewritten with the
+    rest of the markdown.
+  - A short CODEX_TEXT_OVERRIDES list removes the few sentences that
+    describe Claude Code UI Codex doesn't have (e.g. plan mode).
   - Each .codex/skills/<name>/agents/openai.yaml carries the Codex
     equivalent of Claude's disable-model-invocation: true flag.
   - Each .codex/agents/<name>.toml is a TOML rewrite of the Claude
@@ -191,6 +198,46 @@ def rewrite_skill_commands(text: str, skill_command_re: re.Pattern[str]) -> str:
     return skill_command_re.sub(lambda m: f"${m.group(1)}", text)
 
 
+def build_any_command_re(skill_names: list[str]) -> re.Pattern[str]:
+    """Pattern matching a skill command in either runtime's form — Claude's
+    `/skill-name` or Codex's `$skill-name` — anywhere in a line.
+
+    Deliberately boundary-free, unlike build_skill_command_re: it only ever
+    rejects, so over-matching is safe, and a boundary would miss real cases
+    such as `printf "Next:\\n$metis-init"`, where the escape's `n` sits
+    right before the `$`.
+    """
+    if not skill_names:
+        return re.compile(r"(?!)")
+    alt = "|".join(re.escape(n) for n in sorted(skill_names, key=len, reverse=True))
+    return re.compile(rf"[/$](?:{alt})")
+
+
+def reject_verbatim_commands(
+    path: Path, any_command_re: re.Pattern[str], source_path: Path
+) -> None:
+    """Fail if a file copied verbatim names a skill command, in either form.
+
+    Only markdown gets the `/metis-X` → `$metis-X` rewrite. Everything else
+    in a skill folder — shell scripts whatever their extension, templates,
+    data files — is copied untouched, so a command named there would reach
+    Codex as Claude syntax, and rewriting it is unsafe in shell code:
+    wherever the shell expands `$`, `$metis-X` becomes a variable reference
+    that aborts under `set -u`. A `$metis-X` already in the source has the
+    same problem in both runtimes. So these files carry no command names at
+    all: text that names one lives in a markdown asset the script prints,
+    which gets the ordinary rewrite.
+    """
+    text = path.read_text(encoding="utf-8", errors="replace")
+    for lineno, line in enumerate(text.splitlines(), start=1):
+        if any_command_re.search(line):
+            raise RuntimeError(
+                f"{source_path}:{lineno}: names a skill command in a file copied "
+                "verbatim. Move user-facing command text into a markdown "
+                "asset (see metis-init's current-stub.md / next-steps.md)."
+            )
+
+
 def src_for_ref(filename: str) -> Path:
     """Resolve a shared-reference filename against .claude-code/references/."""
     return REFERENCES_SRC / filename
@@ -204,7 +251,12 @@ def toml_escape_basic(s: str) -> str:
 # ---------------------------------------------------------------------------
 # Skill porting: copy folder, rewrite paths, copy referenced files, add openai.yaml
 
-def port_skill(skill_src: Path, out_root: Path, skill_command_re: re.Pattern[str]) -> None:
+def port_skill(
+    skill_src: Path,
+    out_root: Path,
+    skill_command_re: re.Pattern[str],
+    any_command_re: re.Pattern[str],
+) -> None:
     # Validate before doing any work: copying a folder and then erroring on a
     # missing SKILL.md would leave a half-populated output directory.
     if not (skill_src / "SKILL.md").exists():
@@ -220,21 +272,27 @@ def port_skill(skill_src: Path, out_root: Path, skill_command_re: re.Pattern[str
     # along via copytree. Shared markdown refs (planted by the loop below)
     # already get this same treatment; skill-local ones used to ride along
     # untouched, which left the Codex tree mixing /metis-X and $metis-X
-    # syntax in the same skill's docs. claude-block.md is excluded — it's
-    # the verbatim body of the user's CLAUDE.md block, and that block is
-    # meant to keep Claude's /metis-X syntax for the Claude user reading
-    # it. Shell scripts are intentionally not rewritten: they sometimes
-    # carry user-facing slash-command strings that the script author wants
-    # preserved as-is, and addressing the script-side mismatch properly is
-    # a separate concern.
+    # syntax in the same skill's docs. That includes markdown assets a
+    # script prints or writes (init.sh's current-stub.md, next-steps.md).
+    # claude-block.md is excluded — it's the verbatim body of the user's
+    # CLAUDE.md block, and that block is meant to keep Claude's /metis-X
+    # syntax for the Claude user reading it. Every other file is copied as-is
+    # and must not name a command at all (see reject_verbatim_commands).
+    # Both walks are recursive: a file in a references/ subfolder gets the
+    # same treatment as a top-level one. Every non-markdown file is copied
+    # verbatim, so every one is checked — not just *.sh. The check walks the
+    # output copy rather than the source, so it covers exactly what ships:
+    # copytree follows directory symlinks that a source-side rglob skips.
+    for path in sorted(skill_out.rglob("*")):
+        if path.is_file() and path.suffix != ".md":
+            reject_verbatim_commands(path, any_command_re, skill_src / path.relative_to(skill_out))
     local_refs_dir = skill_out / "references"
     if local_refs_dir.is_dir():
-        for md_path in local_refs_dir.glob("*.md"):
-            if md_path.name == "claude-block.md":
-                continue
-            md_path.write_text(
-                rewrite_skill_commands(md_path.read_text(), skill_command_re)
-            )
+        for ref_path in sorted(local_refs_dir.rglob("*.md")):
+            if ref_path.name != "claude-block.md":
+                ref_path.write_text(
+                    rewrite_skill_commands(ref_path.read_text(), skill_command_re)
+                )
 
     # From here on, operate on the output copy. The source is canonical and
     # must not be touched.
@@ -401,14 +459,60 @@ def generate(out_root: Path) -> None:
         sorted(p for p in SKILLS_SRC.iterdir() if p.is_dir())
         if SKILLS_SRC.is_dir() else []
     )
-    skill_command_re = build_skill_command_re([p.name for p in skill_dirs])
+    skill_names = [p.name for p in skill_dirs]
+    skill_command_re = build_skill_command_re(skill_names)
+    any_command_re = build_any_command_re(skill_names)
 
     for skill_dir in skill_dirs:
-        port_skill(skill_dir, out_root, skill_command_re)
+        port_skill(skill_dir, out_root, skill_command_re, any_command_re)
 
     if AGENTS_SRC.is_dir():
         for agent_md in sorted(AGENTS_SRC.glob("*.md")):
             port_agent(agent_md, out_root, skill_command_re)
+
+    apply_codex_overrides(out_root)
+
+
+# ---------------------------------------------------------------------------
+# Codex-only text overrides
+#
+# A few sentences in the canonical source describe Claude Code UI that Codex
+# doesn't have. Each entry is (path under the Codex output, exact text after
+# the generic rewrites, replacement). An entry must match exactly once: when
+# the source wording changes, generation fails here instead of letting the
+# Claude-only text leak back into the Codex tree.
+
+CODEX_TEXT_OVERRIDES: tuple[tuple[str, str, str], ...] = (
+    (
+        # Shift+Tab plan mode is a Claude Code feature.
+        "skills/metis-plan-task/SKILL.md",
+        ', and a tip: *"For Claude Code\'s native plan-mode review UI, '
+        'run this in plan mode (Shift+Tab) before invoking."*',
+        ".",
+    ),
+    (
+        # Read-before-write is a Claude Code tool rule; Codex has no
+        # equivalent, so the instruction it motivates is dropped too.
+        "skills/metis-reconcile/SKILL.md",
+        " The preflight's stubs haven't been read this session, and Claude Code "
+        "rejects a write to an unread file: `Read` each artifact before its "
+        "first `Write` or `Edit`.",
+        "",
+    ),
+)
+
+
+def apply_codex_overrides(out_root: Path) -> None:
+    for rel_path, old, new in CODEX_TEXT_OVERRIDES:
+        path = out_root / rel_path
+        text = path.read_text()
+        count = text.count(old)
+        if count != 1:
+            raise RuntimeError(
+                f"CODEX_TEXT_OVERRIDES: expected exactly one match in {rel_path}, "
+                f"found {count}. The source wording changed — update the override."
+            )
+        path.write_text(text.replace(old, new))
 
 
 # ---------------------------------------------------------------------------

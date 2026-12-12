@@ -9,14 +9,12 @@ Read everything under `docs/`. Produce four reconcile artifacts: `.metis/SYNTHES
 
 ## Preflight
 
-Run this skill's `references/reconcile-preflight.sh` before reading. It exits non-zero if `docs/` is missing (surface the error and stop). Otherwise it reports `STATUS` (`fresh` / `rereconcile`), `SIZE_CLASS` (`small` / `medium` / `large`), and counts for the corpus and any prior items.
-
-On `SIZE_CLASS=large`, apply the slicing guidance in this skill's `references/reconciling-docs.md`.
+Run this skill's `references/reconcile-preflight.sh` before reading. It exits non-zero if `docs/` is missing (surface the error and stop). Otherwise it reports `STATUS` (`fresh` / `rereconcile`), `SIZE_CLASS` (`small` / `medium` / `large`), and counts for the corpus and any prior items. It also pre-creates any missing artifact as a stub, so every write can be an `Edit`.
 
 ## Load
 
 - The source docs under `docs/`.
-- On `rereconcile`, the prior `.metis/CONTRADICTIONS.md` and `.metis/QUESTIONS.md`. Re-reconcile preserves prior items and re-checks them against the current corpus (per this skill's `references/reconciling-docs.md`) rather than starting over.
+- On `rereconcile`, the prior `.metis/CONTRADICTIONS.md` and `.metis/QUESTIONS.md`.
 
 ## Do not load
 
@@ -29,16 +27,11 @@ This skill's `references/reconciling-docs.md` — read before drafting any of th
 
 ## Write scope
 
-Four files in `.metis/`, all pre-created as stubs by the preflight so they exist before any write and `Edit` can target them on the first run.
+Write across the read, not in a terminal batch: `INDEX.md` grows as concepts surface, and `CONTRADICTIONS.md` / `QUESTIONS.md` accrue as items are found. Prefer an `Edit` against the existing file over a full `Write` that re-emits unchanged content — that is what keeps reruns cheap.
 
-**Cadence — write across the read, not in a terminal batch.** The artifacts take shape as you read: `INDEX.md` and `SYNTHESIS.md` grow as concepts and gaps surface, and `CONTRADICTIONS.md` / `QUESTIONS.md` accrue as items are found. Writing incrementally keeps reruns cheap — `Edit` against a file that already exists rather than a full `Write` re-emitting unchanged content — which is what the rest of this section assumes.
-
-Write each artifact in its own step, and `Read` a file before the first `Write`/`Edit` that touches it — Claude Code refuses to overwrite a file it has not read this session, so a read-then-write keeps every write valid on the first attempt and isolates any failure to a single file.
-
-- `.metis/SYNTHESIS.md` — full `Write`, regenerated from the current corpus rather than patched.
-- `.metis/INDEX.md` — built during the first pass. On `STATUS=fresh`, grow it from the stub; on `STATUS=rereconcile`, prefer `Edit`: add, update, or remove individual entries surgically and leave unchanged entries in place.
-- `.metis/CONTRADICTIONS.md` — same `Edit`-preferred discipline on rereconcile. Preserve items marked `stale`. Re-emitting unchanged items as `Write` output is the cost we're avoiding.
-- `.metis/QUESTIONS.md` — same treatment as `CONTRADICTIONS.md`.
+- `.metis/SYNTHESIS.md` — written whole once the read is done; on `rereconcile`, rewritten from the current corpus rather than patched.
+- `.metis/INDEX.md` — on `rereconcile`, add, update, or remove individual entries and leave unchanged entries in place.
+- `.metis/CONTRADICTIONS.md`, `.metis/QUESTIONS.md` — on `rereconcile`, edit prior items in place per *Re-reconcile* in this skill's `references/reconciling-docs.md`.
 
 Do not write to `.metis/RESOLVED.md`, any source doc under `docs/`, or `.metis/BUILD.md`.
 
@@ -50,6 +43,6 @@ Trailing prompt: see this skill's `references/command-prompts.md`.
 
 One message to the user:
 
-- **Files written** — four paths with item counts per `CONTRADICTIONS.md` / `QUESTIONS.md` (open / deferred / stale).
-- **Coverage** — which docs were read in full vs. sliced, and any passages deliberately deferred to a later pass. On `SIZE_CLASS=large`, include the completeness caveat here.
-- **Next step** — `$metis-walk-open-items` when there are open or stale items; `$metis-build-spec` when the open set is empty.
+- **Files written** — the four paths, with item counts for `CONTRADICTIONS.md` / `QUESTIONS.md` (open / deferred) and, on `rereconcile`, how many prior items were re-framed or dropped.
+- **Coverage** — which docs were read in full and which only in part, and any passages deliberately left for a later pass. On `SIZE_CLASS=large`, this is where an incomplete read is said plainly.
+- **Next step** — `$metis-walk-open-items` when there are open items; `$metis-build-spec` when the open set is empty.
