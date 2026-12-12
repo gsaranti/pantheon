@@ -29,6 +29,7 @@ The dev loop now carries one explicit boundary for a task that covers part of an
 - **`/metis-reconcile` no longer points at guidance that doesn't exist** — the "slicing guidance" and "completeness caveat" removed with 0.6.0's reading-procedure trim. Coverage now states plainly what was and wasn't read in full.
 - **`/metis-plan-task` and `/metis-implement-task` agreed on a plan section that didn't exist** ("expected file changes"); the planned surface is now defined as the files the plan's steps name.
 - **"Task" vs. "item" vocabulary** corrected in `session-handoff.md`, `writing-build-spec.md`, `/metis-review-task`, and the CLAUDE.md / AGENTS.md block, where `BUILD.md` entries were still called tasks.
+- **Codex: no more Claude syntax from scripts or plan-task.** `$metis-init`'s summary and the `CURRENT.md` stub it writes, and the preflight scripts' messages, now use `$metis-…` instead of `/metis-…`; the generator rewrites skill shell scripts too, and refuses to emit a `$metis-…` where the shell would expand it. The Claude Code plan-mode (Shift+Tab) tip no longer appears in the Codex plan-task skill.
 - **`metis-domain-researcher`** no longer documents two different return shapes, is no longer told to surface sub-questions mid-run (a subagent returns once), and drops a trailing-prompt section for a prompt it never receives.
 
 [0.6.1]: https://github.com/gsaranti/pantheon/releases/tag/metis@0.6.1

@@ -45,4 +45,4 @@ The trailing text is the task (see *Arguments*). Direction beyond naming the tas
 
 The plan, in chat, in the shape from this skill's `references/planning-a-task.md` — or, when the task appears already substantially done, the evidence finding instead of a plan.
 
-After the plan: one line on the next step (`$metis-implement-task`), and a tip: *"For Claude Code's native plan-mode review UI, run this in plan mode (Shift+Tab) before invoking."*
+After the plan: one line on the next step (`$metis-implement-task`).

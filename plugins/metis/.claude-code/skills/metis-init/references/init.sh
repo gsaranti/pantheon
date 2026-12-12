@@ -257,6 +257,12 @@ Project:        ${PROJECT_NAME}
 Metis version:  ${METIS_VERSION}
 Config:         $([ "$populate_config" -eq 1 ] && echo "written" || echo "preserved")
 
+EOF
+
+# Slash commands get rewritten to `$metis-…` in the Codex copy of this
+# script, so they live only in comments, single-quoted strings, and quoted
+# heredocs, where the `$` stays literal.
+cat <<'EOF'
 Next step — pick the one that matches your project:
   /metis-reconcile                               # docs-first, greenfield
   /metis-build-spec "<description>"              # prompt-seeded, no docs

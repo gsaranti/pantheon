@@ -2,7 +2,7 @@
 #
 # metis-build-spec/references/build-spec-preflight.sh
 #
-# Mechanical preflight for /metis-build-spec. Reports input availability
+# Mechanical preflight for $metis-build-spec. Reports input availability
 # so the skill can determine the project shape (docs-first / prompt-seeded
 # / existing-codebase) and route accordingly.
 #
@@ -19,7 +19,7 @@
 set -euo pipefail
 
 if [[ -f ".metis/BUILD.md" ]]; then
-  printf 'error: .metis/BUILD.md already exists at %s/.metis/BUILD.md — /metis-build-spec only creates the initial backlog. Delete .metis/BUILD.md manually if a fresh rewrite is intended.\n' "$(pwd)" >&2
+  printf 'error: .metis/BUILD.md already exists at %s/.metis/BUILD.md — $metis-build-spec only creates the initial backlog. Delete .metis/BUILD.md manually if a fresh rewrite is intended.\n' "$(pwd)" >&2
   exit 1
 fi
 

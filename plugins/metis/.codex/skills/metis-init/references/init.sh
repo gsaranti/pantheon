@@ -2,7 +2,7 @@
 #
 # metis-init/references/init.sh
 #
-# Project-specific finalization for Metis. Invoked by /metis-init or directly
+# Project-specific finalization for Metis. Invoked by $metis-init or directly
 # from the shell.
 #
 # What it does:
@@ -240,9 +240,9 @@ if [[ ! -f ".metis/CURRENT.md" ]]; then
 
 ## Where to start
 
-Run `/metis-session-start` to rehydrate, then pick one of:
-- `/metis-reconcile` (docs-first projects)
-- `/metis-build-spec "<description>"` (prompt-seeded or existing-codebase)
+Run `$metis-session-start` to rehydrate, then pick one of:
+- `$metis-reconcile` (docs-first projects)
+- `$metis-build-spec "<description>"` (prompt-seeded or existing-codebase)
 EOF
   log "Created .metis/CURRENT.md."
 fi
@@ -257,8 +257,14 @@ Project:        ${PROJECT_NAME}
 Metis version:  ${METIS_VERSION}
 Config:         $([ "$populate_config" -eq 1 ] && echo "written" || echo "preserved")
 
+EOF
+
+# Slash commands get rewritten to `$metis-…` in the Codex copy of this
+# script, so they live only in comments, single-quoted strings, and quoted
+# heredocs, where the `$` stays literal.
+cat <<'EOF'
 Next step — pick the one that matches your project:
-  /metis-reconcile                               # docs-first, greenfield
-  /metis-build-spec "<description>"              # prompt-seeded, no docs
-  /metis-build-spec "<description of delta>"     # existing codebase
+  $metis-reconcile                               # docs-first, greenfield
+  $metis-build-spec "<description>"              # prompt-seeded, no docs
+  $metis-build-spec "<description of delta>"     # existing codebase
 EOF
