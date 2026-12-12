@@ -2,13 +2,13 @@
 #
 # metis-walk-open-items/references/walk-open-items-preflight.sh
 #
-# Mechanical preflight for $metis-walk-open-items. Reports the state of
+# Mechanical preflight for the metis-walk-open-items skill. Reports the state of
 # captured items so the skill can plan the walk.
 #
 # Output: key=value lines on stdout.
 # Exits non-zero if docs/ is missing or if neither .metis/CONTRADICTIONS.md
 # nor .metis/QUESTIONS.md exists (skill surfaces the error and points the
-# user at $metis-reconcile).
+# user at reconcile).
 #
 # Fields emitted:
 #   OPEN                   total open items across both active files
@@ -31,7 +31,7 @@ QUESTIONS=".metis/QUESTIONS.md"
 RESOLVED=".metis/RESOLVED.md"
 
 if [[ ! -f "$CONTRADICTIONS" && ! -f "$QUESTIONS" ]]; then
-  printf 'error: no CONTRADICTIONS.md or QUESTIONS.md in .metis/ — run $metis-reconcile first\n' >&2
+  printf 'error: no CONTRADICTIONS.md or QUESTIONS.md in .metis/ — run reconcile first\n' >&2
   exit 1
 fi
 

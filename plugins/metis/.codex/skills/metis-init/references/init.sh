@@ -2,8 +2,8 @@
 #
 # metis-init/references/init.sh
 #
-# Project-specific finalization for Metis. Invoked by $metis-init or directly
-# from the shell.
+# Project-specific finalization for Metis. Invoked by the metis-init skill or
+# directly from the shell.
 #
 # What it does:
 #   - Create .metis/ if absent
@@ -29,11 +29,16 @@ set -euo pipefail
 
 # -- locate runtime assets and project root -----------------------------------
 
-# init.sh reads four runtime assets at startup: the CLAUDE.md block body, the
-# AGENTS.md block body, the Metis version pin, and the .metis/config.yaml
-# template. They live alongside this script in metis-init's references/
-# folder — the same layout in both the Claude plugin install and the Codex
-# skill copy, since each skill is self-contained.
+# init.sh reads six runtime assets at startup: the CLAUDE.md and AGENTS.md
+# block bodies, the .metis/CURRENT.md stub, the next-step text it prints, the
+# Metis version pin, and the .metis/config.yaml template. They live alongside
+# this script in metis-init's references/ folder — the same layout in both
+# the Claude plugin install and the Codex skill copy, since each skill is
+# self-contained.
+#
+# Text that names a Metis command lives in the markdown assets, never in this
+# script: the Codex generator rewrites markdown to Codex's `$metis-…` syntax
+# but leaves scripts untouched, and rejects a script that names a command.
 #
 # PROJECT_ROOT is the user's project (where init writes outputs). When either
 # agent invokes this script, $PWD is the user's project.
@@ -44,6 +49,8 @@ cd "$PROJECT_ROOT"
 
 CLAUDE_BLOCK_FILE="${SCRIPT_DIR}/claude-block.md"
 AGENTS_BLOCK_FILE="${SCRIPT_DIR}/agents-block.md"
+CURRENT_STUB_FILE="${SCRIPT_DIR}/current-stub.md"
+NEXT_STEPS_FILE="${SCRIPT_DIR}/next-steps.md"
 VERSION_FILE="${SCRIPT_DIR}/version"
 CONFIG_TEMPLATE="${SCRIPT_DIR}/config.yaml.template"
 
@@ -151,6 +158,8 @@ splice_block() {
 
 [[ -f "$CLAUDE_BLOCK_FILE" ]] || die "missing block template: $CLAUDE_BLOCK_FILE — Metis install is incomplete."
 [[ -f "$AGENTS_BLOCK_FILE" ]] || die "missing block template: $AGENTS_BLOCK_FILE — Metis install is incomplete."
+[[ -f "$CURRENT_STUB_FILE" ]] || die "missing template: $CURRENT_STUB_FILE — Metis install is incomplete."
+[[ -f "$NEXT_STEPS_FILE" ]] || die "missing template: $NEXT_STEPS_FILE — Metis install is incomplete."
 
 # Scaffold the project-side .metis/ directory (idempotent).
 mkdir -p .metis
@@ -219,31 +228,7 @@ log "Updated AGENTS.md (delimited block)."
 # -- .metis/CURRENT.md stub --------------------------------------------------
 
 if [[ ! -f ".metis/CURRENT.md" ]]; then
-  cat > .metis/CURRENT.md <<'EOF'
-# Current session handoff
-
-## Active task
-
-*None — backlog not built yet.*
-
-## What happened
-
-*No prior session.*
-
-## Current state
-
-*Nothing in flight.*
-
-## Open questions
-
-*None.*
-
-## Where to start
-
-Run `$metis-session-start` to rehydrate, then pick one of:
-- `$metis-reconcile` (docs-first projects)
-- `$metis-build-spec "<description>"` (prompt-seeded or existing-codebase)
-EOF
+  cat "$CURRENT_STUB_FILE" > .metis/CURRENT.md
   log "Created .metis/CURRENT.md."
 fi
 
@@ -258,13 +243,4 @@ Metis version:  ${METIS_VERSION}
 Config:         $([ "$populate_config" -eq 1 ] && echo "written" || echo "preserved")
 
 EOF
-
-# Slash commands get rewritten to `$metis-…` in the Codex copy of this
-# script, so they live only in comments, single-quoted strings, and quoted
-# heredocs, where the `$` stays literal.
-cat <<'EOF'
-Next step — pick the one that matches your project:
-  $metis-reconcile                               # docs-first, greenfield
-  $metis-build-spec "<description>"              # prompt-seeded, no docs
-  $metis-build-spec "<description of delta>"     # existing codebase
-EOF
+cat "$NEXT_STEPS_FILE"

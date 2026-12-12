@@ -20,7 +20,7 @@ If none is present, ask before proceeding — implementing against an unstated b
 
 When the plan has a *Task scope*, it covers one task toward a larger `BUILD.md` item. Implement that task, not the whole item.
 
-Before the first edit, note the start commit — `git rev-parse HEAD`, or `empty` in a repository with no commits yet. Review diffs from it. A re-run after a rejected review keeps the original. If the working tree already has uncommitted changes at that point, they would land in this task's review: ask the user to commit or stash them first, or record their paths as pre-existing.
+Start from a clean tree. Uncommitted changes outside `.metis/` would land in this task's review, so ask the user to commit or stash them before the first edit. Then note the start commit — `git rev-parse HEAD`, or `empty` in a repository with no commits yet; review diffs from it. A re-run after a rejected review skips both steps and keeps the original start commit: the uncommitted changes are its own earlier attempt.
 
 ## Load (task-specific)
 
@@ -60,7 +60,7 @@ When stopping, make no further fixes. Close with the verification output as-is, 
 
 ## Return
 
-- **Start commit** — the commit implementation began from, or `empty`; plus any paths recorded as pre-existing.
+- **Start commit** — the commit implementation began from, or `empty`.
 - **Files changed** — code and test paths touched, one line each; mark any outside the files the plan named.
 - **Verification** — the plan's verification command (or, with no plan, one that proves the description's outcome), its exit status, and the relevant lines of its actual output — pasted, not paraphrased.
 - **Scope report** — per this skill's `references/honest-scope-reporting.md`.
