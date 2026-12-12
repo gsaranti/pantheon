@@ -27,7 +27,7 @@ This skill's `references/reconciling-docs.md` — read before drafting any of th
 
 ## Write scope
 
-Write across the read, not in a terminal batch: `INDEX.md` grows as concepts surface, and `CONTRADICTIONS.md` / `QUESTIONS.md` accrue as items are found. Prefer an `Edit` against the existing file over a full `Write` that re-emits unchanged content — that is what keeps reruns cheap. The preflight's stubs haven't been read this session, and Claude Code rejects a write to an unread file: `Read` each artifact before its first `Write` or `Edit`.
+Write across the read, not in a terminal batch: `INDEX.md` grows as concepts surface, and `CONTRADICTIONS.md` / `QUESTIONS.md` accrue as items are found. Prefer an `Edit` against the existing file over a full `Write` that re-emits unchanged content — that is what keeps reruns cheap.
 
 - `.metis/SYNTHESIS.md` — written whole once the read is done; on `rereconcile`, rewritten from the current corpus rather than patched.
 - `.metis/INDEX.md` — on `rereconcile`, add, update, or remove individual entries and leave unchanged entries in place.

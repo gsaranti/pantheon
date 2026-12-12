@@ -497,6 +497,15 @@ CODEX_TEXT_OVERRIDES: tuple[tuple[str, str, str], ...] = (
         'run this in plan mode (Shift+Tab) before invoking."*',
         ".",
     ),
+    (
+        # Read-before-write is a Claude Code tool rule; Codex has no
+        # equivalent, so the instruction it motivates is dropped too.
+        "skills/metis-reconcile/SKILL.md",
+        " The preflight's stubs haven't been read this session, and Claude Code "
+        "rejects a write to an unread file: `Read` each artifact before its "
+        "first `Write` or `Edit`.",
+        "",
+    ),
 )
 
 
