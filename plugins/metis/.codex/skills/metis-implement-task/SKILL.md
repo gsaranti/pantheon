@@ -20,7 +20,7 @@ If none is present, ask before proceeding — implementing against an unstated b
 
 When the plan has a *Task scope*, it covers one task toward a larger `BUILD.md` item. Implement that task, not the whole item.
 
-Start from a clean tree. Uncommitted changes outside `.metis/` would land in this task's review, so ask the user to commit or stash them before the first edit. Then note the start commit — `git rev-parse HEAD`, or `empty` in a repository with no commits yet; review diffs from it. A re-run after a rejected review skips both steps and keeps the original start commit: the uncommitted changes are its own earlier attempt.
+Start from a clean tree. Uncommitted changes outside `.metis/` would land in this task's review, so ask the user to commit them before the first edit — or stash them, if they're unrelated to the item. An approved earlier task of the item must be committed: stashed, it never reaches the delivered item. Then note the start commit — `git rev-parse HEAD`, or `empty` in a repository with no commits yet; review diffs from it. A re-run after a rejected review skips both steps and keeps the original start commit: the uncommitted changes are its own earlier attempt.
 
 ## Load (task-specific)
 

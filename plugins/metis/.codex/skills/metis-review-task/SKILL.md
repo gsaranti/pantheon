@@ -22,7 +22,7 @@ If the description or the scope report is missing, ask the user before dispatchi
 Run this skill's `references/review-task-preflight.sh`, passing the implementer's start commit (a SHA, or `empty`) as its argument when known. It resolves the diff base itself and reports:
 
 - `DIFF_BASE` — what the subagent diffs the working tree against: the start commit; the empty tree for a task begun before the repository's first commit; otherwise the merge-base with `main` / `master` (or their `origin/` forms); otherwise `HEAD`, with a warning on stderr that committed work is out of scope.
-- `DIFF_PRESENT` — `yes` if, outside `.metis/`, the working tree differs from `DIFF_BASE` or untracked files exist.
+- `DIFF_PRESENT` — `yes` if, outside any `.metis/` directory, the working tree differs from `DIFF_BASE` or untracked files exist.
 
 Settle the boundary before reading `DIFF_PRESENT`:
 

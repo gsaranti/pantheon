@@ -197,18 +197,29 @@ def rewrite_skill_commands(text: str, skill_command_re: re.Pattern[str]) -> str:
     return skill_command_re.sub(lambda m: f"${m.group(1)}", text)
 
 
-def reject_shell_commands(path: Path, skill_command_re: re.Pattern[str]) -> None:
-    """Fail if a shell script names a `/skill-name` command.
+def build_any_command_re(skill_names: list[str]) -> re.Pattern[str]:
+    """Pattern matching a skill command in either runtime's form —
+    Claude's `/skill-name` or Codex's `$skill-name`."""
+    if not skill_names:
+        return re.compile(r"(?!)")
+    alt = "|".join(re.escape(n) for n in sorted(skill_names, key=len, reverse=True))
+    return re.compile(rf"(?<!\w)[/$]({alt})\b")
+
+
+def reject_shell_commands(path: Path, any_command_re: re.Pattern[str]) -> None:
+    """Fail if a shell script names a skill command, in either form.
 
     Scripts are copied to the Codex tree untouched. Rewriting `/metis-X` to
     `$metis-X` inside shell code is unsafe — wherever the shell expands `$`
     it becomes a variable reference (`$metis`) that aborts under `set -u` —
     and telling literal contexts from expanding ones needs a shell parser.
-    So scripts carry no command names at all: text that names one lives in
-    a markdown asset the script prints, which gets the ordinary rewrite.
+    A `$metis-X` already in the source has the same problem in both
+    runtimes. So scripts carry no command names at all: text that names one
+    lives in a markdown asset the script prints, which gets the ordinary
+    rewrite.
     """
     for lineno, line in enumerate(path.read_text().splitlines(), start=1):
-        if skill_command_re.search(line):
+        if any_command_re.search(line):
             raise RuntimeError(
                 f"{path}:{lineno}: shell script names a skill command. Move "
                 "user-facing command text into a markdown asset the script "
@@ -229,7 +240,12 @@ def toml_escape_basic(s: str) -> str:
 # ---------------------------------------------------------------------------
 # Skill porting: copy folder, rewrite paths, copy referenced files, add openai.yaml
 
-def port_skill(skill_src: Path, out_root: Path, skill_command_re: re.Pattern[str]) -> None:
+def port_skill(
+    skill_src: Path,
+    out_root: Path,
+    skill_command_re: re.Pattern[str],
+    any_command_re: re.Pattern[str],
+) -> None:
     # Validate before doing any work: copying a folder and then erroring on a
     # missing SKILL.md would leave a half-populated output directory.
     if not (skill_src / "SKILL.md").exists():
@@ -251,12 +267,14 @@ def port_skill(skill_src: Path, out_root: Path, skill_command_re: re.Pattern[str
     # CLAUDE.md block, and that block is meant to keep Claude's /metis-X
     # syntax for the Claude user reading it. Shell scripts are copied as-is
     # and must not name a command at all (see reject_shell_commands).
+    # Both walks are recursive, matching copytree: a script or markdown asset
+    # in a references/ subfolder gets the same treatment as a top-level one.
+    for script in sorted(skill_src.rglob("*.sh")):
+        reject_shell_commands(script, any_command_re)
     local_refs_dir = skill_out / "references"
     if local_refs_dir.is_dir():
-        for ref_path in sorted(local_refs_dir.iterdir()):
-            if ref_path.suffix == ".sh":
-                reject_shell_commands(skill_src / "references" / ref_path.name, skill_command_re)
-            elif ref_path.suffix == ".md" and ref_path.name != "claude-block.md":
+        for ref_path in sorted(local_refs_dir.rglob("*.md")):
+            if ref_path.name != "claude-block.md":
                 ref_path.write_text(
                     rewrite_skill_commands(ref_path.read_text(), skill_command_re)
                 )
@@ -428,9 +446,10 @@ def generate(out_root: Path) -> None:
     )
     skill_names = [p.name for p in skill_dirs]
     skill_command_re = build_skill_command_re(skill_names)
+    any_command_re = build_any_command_re(skill_names)
 
     for skill_dir in skill_dirs:
-        port_skill(skill_dir, out_root, skill_command_re)
+        port_skill(skill_dir, out_root, skill_command_re, any_command_re)
 
     if AGENTS_SRC.is_dir():
         for agent_md in sorted(AGENTS_SRC.glob("*.md")):

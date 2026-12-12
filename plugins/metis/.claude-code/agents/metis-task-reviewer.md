@@ -13,8 +13,8 @@ Review one diff against the task it claims to deliver. Return a verdict with per
 
 - The dispatch prompt: description, plan (if any, with its *Task scope*), the implementer's return, `DIFF_BASE` (resolved by the review preflight), and any trailing prompt from the user.
 - The change under review, computed via Bash:
-  - From the repository root, `git diff <DIFF_BASE> -- . ':(exclude).metis'` — everything since the base (commits, staged, and unstaged changes) except Metis's own state, which is never task work.
-  - Untracked files appear in no diff. List them with `git ls-files --others --exclude-standard -- . ':(exclude).metis'` and read the ones that belong to the task.
+  - From the repository root, `git diff <DIFF_BASE> -- . ':(exclude,glob)**/.metis/**'` — everything since the base (commits, staged, and unstaged changes) except Metis's own state, in any `.metis/` directory, which is never task work.
+  - Untracked files appear in no diff. List them with `git ls-files --others --exclude-standard -- . ':(exclude,glob)**/.metis/**'` and read the ones that belong to the task.
   - If the dispatch prompt narrows the range further, follow it.
 - Source-doc passages the description or plan cites, when a criterion turns on a passage they abbreviated.
 

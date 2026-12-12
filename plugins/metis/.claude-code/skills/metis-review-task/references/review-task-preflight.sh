@@ -27,9 +27,10 @@
 #                      history with it;
 #                    - otherwise HEAD (uncommitted changes only), with a
 #                      warning on stderr.
-#   DIFF_PRESENT   yes | no — outside .metis/, the working tree differs from
-#                  DIFF_BASE or untracked files exist. Metis's own state is
-#                  never task work.
+#   DIFF_PRESENT   yes | no — outside any .metis/ directory, the working
+#                  tree differs from DIFF_BASE or untracked files exist.
+#                  Metis's own state is never task work, and a project's
+#                  .metis/ can sit below the repository root.
 
 set -euo pipefail
 
@@ -83,19 +84,19 @@ fi
 # -- detect any diff to review ----------------------------------------------
 # Checks exactly what the reviewer reads: the working tree against DIFF_BASE
 # (`git diff`), plus untracked files (`git ls-files`, which ignores a
-# status.showUntrackedFiles=no setting) — both with .metis/ excluded.
+# status.showUntrackedFiles=no setting) — both excluding every .metis/ dir.
 # `git status` would disagree with the reviewer — e.g. a staged edit later
 # undone in the working tree.
 
 DIFF_PRESENT=no
 rc=0
-git diff --quiet "$DIFF_BASE" -- . ':(exclude).metis' || rc=$?
+git diff --quiet "$DIFF_BASE" -- . ':(exclude,glob)**/.metis/**' || rc=$?
 case "$rc" in
   0) ;;
   1) DIFF_PRESENT=yes ;;
   *) printf 'error: git diff against %s failed (exit %s).\n' "$DIFF_BASE" "$rc" >&2; exit 1 ;;
 esac
-if [[ "$DIFF_PRESENT" == no && -n "$(git ls-files --others --exclude-standard -- . ':(exclude).metis')" ]]; then
+if [[ "$DIFF_PRESENT" == no && -n "$(git ls-files --others --exclude-standard -- . ':(exclude,glob)**/.metis/**')" ]]; then
   DIFF_PRESENT=yes
 fi
 
