@@ -20,7 +20,7 @@ An empty block is fine when there is nothing to report.
 
 Plans and implementation returns live in chat; when a session ends mid-flow, *Current state* carries enough of them to resume. A short plan fits inline. A long one is captured by its key shape — the task scope, the verification command, the two or three load-bearing steps, the open assumptions — not transcribed.
 
-Whenever review is still pending — whether implementation closed cleanly or stopped mid-flow — *Current state* carries the implementation return in compact form, since `/metis-review-task` needs it next session: the start commit, files changed, the scope report (an empty one says so), item status, and the task scope. *Where to start* points at review.
+Whenever a task sits between implementation and approval — review pending after a clean close or a mid-flow stop, or re-implementation pending after a rejected review — *Current state* carries the implementation return in compact form: the start commit (with any pre-existing paths), files changed, the scope report (an empty one says so), item status, and the task scope; after a rejection, also the reviewer's reasons. The next session's review or re-implementation needs all of it, and a re-implementation keeps the original start commit. *Where to start* points at the pending step.
 
 ## Maintaining the backlog
 

@@ -15,6 +15,7 @@ Review one diff against the task it claims to deliver. Return a verdict with per
 - The change under review, computed via Bash:
   - `git diff <DIFF_BASE>` — everything since the base: commits, staged, and unstaged changes.
   - Untracked files appear in no diff. List them from the repository root (`git ls-files --others --exclude-standard`) and read the ones that belong to the task.
+  - Paths the implementer recorded as pre-existing at the start commit aren't this task's work; set them aside.
   - If the dispatch prompt narrows the range further, follow it.
 - Source-doc passages the description or plan cites, when a criterion turns on a passage they abbreviated.
 

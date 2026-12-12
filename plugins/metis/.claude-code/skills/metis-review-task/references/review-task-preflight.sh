@@ -22,9 +22,11 @@
 #                    - the start commit, when one is passed;
 #                    - the empty tree, when <start> is `empty` or the
 #                      repository has no commits yet;
-#                    - otherwise the merge-base of HEAD with the first
-#                      existing of main, master, origin/main, origin/master;
-#                    - otherwise HEAD (uncommitted changes only).
+#                    - otherwise the merge-base of HEAD with the first of
+#                      main, master, origin/main, origin/master that shares
+#                      history with it;
+#                    - otherwise HEAD (uncommitted changes only), with a
+#                      warning on stderr.
 #   DIFF_PRESENT   yes | no — the working tree differs from DIFF_BASE, or
 #                  untracked files exist.
 
@@ -64,11 +66,17 @@ elif [[ "$HAS_HEAD" == no ]]; then
 else
   for candidate in main master origin/main origin/master; do
     if git rev-parse --verify --quiet "$candidate" >/dev/null 2>&1; then
-      DIFF_BASE="$(git merge-base "$candidate" HEAD 2>/dev/null || true)"
-      break
+      mb="$(git merge-base "$candidate" HEAD 2>/dev/null || true)"
+      if [[ -n "$mb" ]]; then
+        DIFF_BASE="$mb"
+        break
+      fi
     fi
   done
-  [[ -n "$DIFF_BASE" ]] || DIFF_BASE="$(git rev-parse HEAD)"
+  if [[ -z "$DIFF_BASE" ]]; then
+    DIFF_BASE="$(git rev-parse HEAD)"
+    printf 'warning: no main/master branch shares history with HEAD — only uncommitted changes are in scope. Pass the start commit to include committed work.\n' >&2
+  fi
 fi
 
 # -- detect any diff to review ----------------------------------------------

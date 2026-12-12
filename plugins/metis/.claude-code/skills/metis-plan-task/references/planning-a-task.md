@@ -8,7 +8,7 @@ Two failure modes pull against each other. Over-planning prescribes every keystr
 
 The plan, in chat as structured markdown:
 
-- **Task scope** — only when the item needs more than one task: what this task delivers, and the remaining tasks by name. This is the boundary the implementer works to and the reviewer judges against.
+- **Task scope** — on every plan for an item that spans more than one task, first to last: the tasks already done, what this task delivers, and the tasks still remaining (none, on the last). This is the boundary the implementer works to and the reviewer judges against.
 - **Ordered steps** — the numbered sequence the implementer walks. Each step names the change in prose, the files or modules it touches, and its test approach.
 - **Verification command** — one command (or a minimum set) that shows the work is done.
 - **Assumptions and flags** — what the plan had to guess (named), and what it could not settle.
@@ -19,7 +19,7 @@ Files and test approach live inside each step rather than as separate sections �
 
 The first plan on an item is where its task breakdown is decided. Most items fit one plan → implement → review loop: plan the whole item. When an item genuinely needs several, plan only the first coherent, independently reviewable slice and fill *Task scope* — that naming is how the implementer, the reviewer, and `/metis-session-end` know the item isn't finished when this task is.
 
-The split is a judgment, not a quota — don't manufacture several tasks for an item one loop can finish, and don't force a genuinely multi-loop item through as one. On a later call for an item already in progress, the split is already made: plan the next task against what `CURRENT.md` says remains.
+The split is a judgment, not a quota — don't manufacture several tasks for an item one loop can finish, and don't force a genuinely multi-loop item through as one. On a later call for an item already in progress, the split is already made: plan the next task against what `CURRENT.md` says remains, and carry the split forward in *Task scope*.
 
 ## Ordered steps, not a checklist
 

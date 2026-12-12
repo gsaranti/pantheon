@@ -59,7 +59,7 @@ For contradictions, quote both sides with their paths (`docs/auth.md §Sessions`
 On a rerun, prior items carry forward and are re-checked against the current corpus rather than re-derived:
 
 - An item stays as it is, `open` or `deferred`, only when its cited passages still say what it claims *and* the disagreement or gap still exists across the current corpus — a different doc may now settle it without touching the cited passages.
-- An item whose passages have changed — including any the walk marked `stale` — is re-framed against the current text when the disagreement or gap still exists.
+- An item whose passages have changed — including any the walk marked `stale` — is re-framed against the current text when the disagreement or gap still exists. A `stale` item returns to `open`; a `deferred` one stays deferred. No item ends a rerun still `stale`.
 - An item the current corpus no longer contains — its passages are gone, or any doc now settles it — is dropped.
 - New items are appended alongside, under the same capture bar.
 

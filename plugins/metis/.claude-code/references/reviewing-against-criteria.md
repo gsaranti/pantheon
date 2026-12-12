@@ -6,7 +6,7 @@ Two failure modes pull against each other. Under-rejecting approves a diff that 
 
 ## What the task is
 
-The judgment anchor is the task's intent, not the plan's steps. For a task that covers a whole item or a free-text description, the intent is the description. For a task that covers part of an item, the plan's *Task scope* bounds it: what this task delivers is in scope; what it names for later tasks is not, and its absence is neither a failed criterion nor a reduction.
+The judgment anchor is the task's intent, not the plan's steps. For a task that covers a whole item or a free-text description, the intent is the description. For a task that covers part of an item, the plan's *Task scope* bounds it: what this task delivers is in scope; what it names as done by earlier tasks or left to later ones is not. The diff covers only this task, so their absence from it is neither a failed criterion nor a reduction.
 
 The plan's steps were the implementer's route to that intent. When plan and diff diverge but the criteria pass, the review can approve; when they align but a criterion fails, it rejects. Plan fidelity does not enter the verdict in either direction — a deviation the implementer explains is context, not a criterion.
 
