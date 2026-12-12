@@ -14,7 +14,7 @@ Review one diff against the task it claims to deliver. Return a verdict with per
 - The dispatch prompt: description, plan (if any, with its *Task scope*), the implementer's return, `DIFF_BASE` (resolved by the review preflight), and any trailing prompt from the user.
 - The change under review, computed via Bash:
   - `git diff <DIFF_BASE>` — everything since the base: commits, staged, and unstaged changes.
-  - Untracked files appear in no diff. List them (`git ls-files --others --exclude-standard`) and read the ones that belong to the task.
+  - Untracked files appear in no diff. List them from the repository root (`git ls-files --others --exclude-standard`) and read the ones that belong to the task.
   - If the dispatch prompt narrows the range further, follow it.
 - Source-doc passages the description or plan cites, when a criterion turns on a passage they abbreviated.
 

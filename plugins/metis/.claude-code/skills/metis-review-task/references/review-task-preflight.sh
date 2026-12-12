@@ -35,6 +35,10 @@ if ! git rev-parse --git-dir >/dev/null 2>&1; then
   exit 1
 fi
 
+# Work from the repository root: `git ls-files --others` only lists paths
+# under the current directory.
+cd "$(git rev-parse --show-toplevel)"
+
 START="${1:-}"
 EMPTY_TREE="$(git hash-object -t tree /dev/null)"
 HAS_HEAD=no
@@ -68,13 +72,20 @@ else
 fi
 
 # -- detect any diff to review ----------------------------------------------
-# --untracked-files=normal overrides a status.showUntrackedFiles=no setting,
-# which would otherwise hide untracked-only work.
+# Checks exactly what the reviewer reads: the working tree against DIFF_BASE
+# (`git diff`), plus untracked files (`git ls-files`, which ignores a
+# status.showUntrackedFiles=no setting). `git status` would disagree with
+# the reviewer — e.g. a staged edit later undone in the working tree.
 
 DIFF_PRESENT=no
-if [[ -n "$(git status --porcelain --untracked-files=normal 2>/dev/null)" ]]; then
-  DIFF_PRESENT=yes
-elif ! git diff --quiet "$DIFF_BASE" 2>/dev/null; then
+rc=0
+git diff --quiet "$DIFF_BASE" || rc=$?
+case "$rc" in
+  0) ;;
+  1) DIFF_PRESENT=yes ;;
+  *) printf 'error: git diff against %s failed (exit %s).\n' "$DIFF_BASE" "$rc" >&2; exit 1 ;;
+esac
+if [[ "$DIFF_PRESENT" == no && -n "$(git ls-files --others --exclude-standard)" ]]; then
   DIFF_PRESENT=yes
 fi
 
