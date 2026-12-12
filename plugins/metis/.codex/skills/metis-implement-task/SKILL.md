@@ -1,38 +1,36 @@
 ---
 name: metis-implement-task
-description: Implement a planned task. Closes with a scope report.
+description: Implement a planned task. Closes with verification output and a scope report.
 ---
 
 # $metis-implement-task
 
-Implement the task described by the plan in context, and close with a scope report.
-
-## Arguments
-
-- **Trailing prompt** — optional. Augments the plan in context per the command-prompts convention. If no plan is in context, the prompt serves as the description and the agent treats it as a single-step brief.
+Implement the task described by the plan in context, and close with verification output and a scope report.
 
 ## Context expected
 
-A plan or description present in conversation context. It can come from any of:
+A plan or description in conversation context, from any of:
 
-- A recent `$metis-plan-task` invocation in this session — structured plan in chat history.
-- An informal plan or description discussed with the user in this session before invoking this skill — chat history, however it got there.
+- A `$metis-plan-task` plan earlier in this session.
+- An informal plan or description discussed with the user this session.
 - `.metis/CURRENT.md` loaded by `$metis-session-start` — a prior session captured the plan there.
-- The trailing prompt to this command, when it's specific enough to serve as the brief.
+- The trailing prompt, when it's specific enough to serve as the brief.
 
-If none of these are present, ask the user before proceeding. Implementing against an unstated brief is the silent-drift failure mode this skill exists to avoid.
+If none is present, ask before proceeding — implementing against an unstated brief is the drift this skill exists to prevent.
 
-The plan may cover one task toward a larger `BUILD.md` item, not the whole item. Implement the planned task and let the scope report name what remains of the item; don't widen to finish the entire item in one pass — that's the scope creep the redline below guards against.
+When the plan has a *Task scope*, it covers one task toward a larger `BUILD.md` item. Implement that task, not the whole item.
+
+Before the first edit, note the start commit — `git rev-parse HEAD`, or `empty` in a repository with no commits yet. Review diffs from it. A re-run after a rejected review keeps the original. If the working tree already has uncommitted changes at that point, they would land in this task's review: ask the user to commit or stash them first, or record their paths as pre-existing.
 
 ## Load (task-specific)
 
-- The code the task is changing, on demand as implementation proceeds. Confined to surfaces named in the plan's expected file changes — widening goes in the scope report.
-- Source-doc passages the plan cites or the description points at, at the named paths.
+- The code the task changes, on demand.
+- Source-doc passages the plan cites or the description points at.
 
 ## Do not load
 
 - `.metis/CONTRADICTIONS.md`, `.metis/QUESTIONS.md`, `.metis/RESOLVED.md`.
-- Other session state beyond the plan and what the plan points at.
+- Other session state beyond the plan and what it points at.
 
 ## Read first
 
@@ -40,11 +38,11 @@ This skill's `references/honest-scope-reporting.md` — read before composing th
 
 ## Write scope
 
-- **Code and test files.** Confined to surfaces named in the plan's expected file changes. Widening — touching files the plan did not name — goes in the scope report.
+- **Code and test files.** The planned surface is the files the plan's steps name. Edits the planned change forces mechanically — a caller, a fixture, an import — are fine; mark them under *Files changed*. A change outside the plan's shape is not (see *Knowing when to stop*).
 
 ### Do not write to
 
-- Any file under `.metis/`. The plan, the build spec, session state — none of these are implementation-time concerns. `$metis-session-end` is what captures implementation state in `.metis/CURRENT.md` if the session ends before review.
+- Anything under `.metis/` — `$metis-session-end` captures implementation state if the session ends before review.
 - `.claude/`.
 
 ## Invocation prompt
@@ -53,27 +51,21 @@ Trailing prompt: see this skill's `references/command-prompts.md`.
 
 ## Knowing when to stop
 
-If the verification command fails repeatedly, prefer surfacing the problem to grinding on it. Three signals that the right move is to stop and report rather than keep fixing:
+Prefer surfacing a stuck verification to grinding on it. Stop and report, rather than keep fixing, when making verification pass would take the work outside the plan's shape:
 
-- **Scope creep.** A fix you'd make would touch files outside the plan's expected file changes — even if it would make verification pass. The plan named a surface; widening it unilaterally to chase a failure is exactly the silent-drift mode this skill exists to avoid.
-- **No progress.** Two consecutive fix attempts produce errors with the same root cause — different surface symptom, same underlying failure. The agent is going in circles, not learning.
-- **Collateral risk.** The fix you're considering looks plausible for the immediate failure but risks breaking behavior the plan does not touch — an unrelated test, an integration the plan did not anticipate.
+- **Scope creep** — the fix changes behavior or design the plan didn't cover, rather than following mechanically from what it did.
+- **Collateral risk** — the fix looks right for the failure but risks behavior the plan doesn't touch: an unrelated test, an integration the plan didn't anticipate.
 
-When any of these hit, stop. Do not commit further fixes. Close with the verification output as-is, a one-line description of what was tried, and a Finding flagging the likely failure mode (description-vs-implementation gap, stale test fixture, dependency the plan didn't anticipate, two unrelated outcomes bundled into one task, etc.). A verification failure that takes the implementation outside its planned shape is a signal that the plan or description was wrong — not a problem the implementer should solve by widening on the fly.
-
-## Closing the implementation
-
-Before returning:
-
-1. Run the plan's verification command (or, if no plan, an agent-derived command that proves the description's outcome). Paste the actual output into the return message — not a claim of what it said. If verification is stuck per the *Knowing when to stop* signals above, close anyway with the failure as-is.
-2. Compose a scope report per this skill's `references/honest-scope-reporting.md` — four categories (Skipped / Deferred / Stubbed / Handled differently), no defense. An empty report is fine when the work met its criteria cleanly; say so in one line.
-
-The scope report and verification output live in the return message in chat. `$metis-session-end` captures them in `.metis/CURRENT.md` if the session ends before review.
+When stopping, make no further fixes. Close with the verification output as-is, one line on what was tried, and a Finding naming the likely cause — description-vs-implementation gap, stale fixture, unanticipated dependency, two outcomes bundled into one task. A failure that pulls the work outside its planned shape means the plan or description was wrong; it is not something to solve by widening on the fly.
 
 ## Return
 
-- **Files changed** — the actual code and test paths touched, one line each.
-- **Verification result** — the command run, its exit, and the relevant lines of output.
-- **Scope report** — the four-category block (or "empty — work met its criteria cleanly" if nothing was reduced).
+- **Start commit** — the commit implementation began from, or `empty`; plus any paths recorded as pre-existing.
+- **Files changed** — code and test paths touched, one line each; mark any outside the files the plan named.
+- **Verification** — the plan's verification command (or, with no plan, one that proves the description's outcome), its exit status, and the relevant lines of its actual output — pasted, not paraphrased.
+- **Scope report** — per this skill's `references/honest-scope-reporting.md`.
+- **Item status** — for a `BUILD.md` item: "completes the item", or "item continues" with the remaining tasks from the plan's *Task scope*. Omit for free-text work.
 - **Findings** — upstream flags: description gaps, scope conflicts, architectural questions the implementation surfaced.
-- **Next step** — `$metis-review-task` to dispatch the reviewer subagent against the diff + scope report.
+- **Next step** — `$metis-review-task`.
+
+All of this stays in chat; `$metis-session-end` captures it in `CURRENT.md` if the session ends before review.
