@@ -213,7 +213,9 @@ def build_any_command_re(skill_names: list[str]) -> re.Pattern[str]:
     return re.compile(rf"[/$](?:{alt})")
 
 
-def reject_verbatim_commands(path: Path, any_command_re: re.Pattern[str]) -> None:
+def reject_verbatim_commands(
+    path: Path, any_command_re: re.Pattern[str], source_path: Path
+) -> None:
     """Fail if a file copied verbatim names a skill command, in either form.
 
     Only markdown gets the `/metis-X` → `$metis-X` rewrite. Everything else
@@ -230,7 +232,7 @@ def reject_verbatim_commands(path: Path, any_command_re: re.Pattern[str]) -> Non
     for lineno, line in enumerate(text.splitlines(), start=1):
         if any_command_re.search(line):
             raise RuntimeError(
-                f"{path}:{lineno}: names a skill command in a file copied "
+                f"{source_path}:{lineno}: names a skill command in a file copied "
                 "verbatim. Move user-facing command text into a markdown "
                 "asset (see metis-init's current-stub.md / next-steps.md)."
             )
@@ -276,12 +278,14 @@ def port_skill(
     # CLAUDE.md block, and that block is meant to keep Claude's /metis-X
     # syntax for the Claude user reading it. Every other file is copied as-is
     # and must not name a command at all (see reject_verbatim_commands).
-    # Both walks are recursive, matching copytree: a file in a references/
-    # subfolder gets the same treatment as a top-level one. Every non-markdown
-    # file is copied verbatim, so every one is checked — not just *.sh.
-    for path in sorted(skill_src.rglob("*")):
+    # Both walks are recursive: a file in a references/ subfolder gets the
+    # same treatment as a top-level one. Every non-markdown file is copied
+    # verbatim, so every one is checked — not just *.sh. The check walks the
+    # output copy rather than the source, so it covers exactly what ships:
+    # copytree follows directory symlinks that a source-side rglob skips.
+    for path in sorted(skill_out.rglob("*")):
         if path.is_file() and path.suffix != ".md":
-            reject_verbatim_commands(path, any_command_re)
+            reject_verbatim_commands(path, any_command_re, skill_src / path.relative_to(skill_out))
     local_refs_dir = skill_out / "references"
     if local_refs_dir.is_dir():
         for ref_path in sorted(local_refs_dir.rglob("*.md")):
