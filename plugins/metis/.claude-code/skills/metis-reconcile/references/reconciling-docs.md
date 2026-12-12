@@ -34,8 +34,6 @@ Item statuses at capture: `open` (default) or `deferred` (captured but explicitl
 
 Read the corpus as a whole, not doc-by-doc — thoroughly enough that the disagreements and silences *between* docs surface, not only the ones visible inside a single file. Detection is the bar; how the read gets there is yours to judge.
 
-The artifacts take shape during the read rather than in one sweep at the end — `INDEX.md` and `SYNTHESIS.md` grow as concepts and gaps surface, and items accrue as they are found. This keeps reruns cheap (Edit against a file that already exists, not a full Write) and is the cadence the SKILL.md write scope assumes.
-
 ## Contradiction vs. gray area
 
 A **contradiction** is two specified things disagreeing. Both passages exist; a resolution has to take a side or reshape the surface so both hold. Goes in `CONTRADICTIONS.md`.
@@ -55,6 +53,14 @@ Common patterns that pass the bar: a term or field name carrying different seman
 Capture-time framing is not the place to propose the answer. A contradiction that pre-takes a side, or a question phrased as a leading suggestion, biases the later walk — and once a decision is appended off a biased frame, the framing is baked in.
 
 For contradictions, quote both sides with their paths (`docs/auth.md §Sessions`) and state the disagreement in one neutral sentence. For questions, quote the passage that points at the topic and articulate what the docs leave open. *"The flow does not specify what happens on signature-verification failure"* is a question framing; *"should we 400 or 401?"* is an answer sneaking in.
+
+## Re-reconcile
+
+On a rerun, prior items carry forward and are re-checked against the current corpus rather than re-derived:
+
+- An item whose cited passages still say what it claims stays as it is, `open` or `deferred`.
+- An item whose passages have changed — including any the walk marked `stale` — is re-captured: re-framed against the current text when the disagreement or gap still exists, dropped when the corpus no longer contains it.
+- New items are appended alongside, under the same capture bar.
 
 ## Batch-level check
 

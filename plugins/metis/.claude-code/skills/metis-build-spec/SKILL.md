@@ -37,7 +37,7 @@ Determined from the preflight + the trailing prompt:
 
 Two files:
 
-- **`.metis/SYNTHESIS.md`** — rewritten to its final standing form. When it already exists (docs-first, from reconcile), `Read` it before the `Write` so the overwrite succeeds on the first attempt.
+- **`.metis/SYNTHESIS.md`** — rewritten to its final standing form.
 - **`.metis/BUILD.md`** — created: the ordered backlog, every item under *To build*, *Built* empty.
 
 ## Invocation prompt

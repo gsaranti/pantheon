@@ -10,7 +10,7 @@ Two failure modes pull against each other. A backlog of vague items — "build a
 
 `SYNTHESIS.md` answers *what are we building*. On a docs-first project, reconcile has already left an interim `SYNTHESIS.md`; rewrite it into its standing final form — the orientation that outlives reconcile and anchors every later session. On a prompt-seeded or existing-codebase project there is no prior synthesis; write it from the trailing prompt and what code exploration surfaces.
 
-Keep it an orientation, not an architecture textbook: what the system is, who it serves, the shape it takes — roughly 500–1,500 tokens. The reasoning behind any single task lives in the docs that task links to, not here. `SYNTHESIS.md`'s job is to place a reader so they can tell where each backlog task fits.
+Keep it an orientation, not an architecture textbook: what the system is, who it serves, the shape it takes — roughly 500–1,500 tokens. The reasoning behind any single item lives in the docs that item links to, not here. `SYNTHESIS.md`'s job is to place a reader so they can tell where each backlog item fits.
 
 ## The backlog
 
@@ -38,7 +38,7 @@ Docs: `docs/foo.md §Section`, `docs/bar.md`
 
 After build-spec, every item sits under *To build* and *Built* is empty. Each item carries a title, a 2–3 sentence description, and links (via `INDEX.md`) to the docs that support building it. The description says what the item delivers and how you'd know it's done — enough for a later `/metis-plan-task` to plan against, not the plan itself.
 
-The backlog and its order come from the corpus — or, for a delta, the code — not from invention. Where an item has to assume something the corpus doesn't settle, name the assumption in its description so a reader can audit the bet rather than inherit it silently.
+The backlog and its order come from the corpus — or the trailing prompt, or for a delta the code — not from invention. Where an item has to assume something the corpus doesn't settle, name the assumption in its description so a reader can audit the bet rather than inherit it silently.
 
 ## Ordering is the work
 
@@ -54,6 +54,6 @@ On a large project, a coarse backlog refined as items approach beats enumerating
 
 ## Existing code and research
 
-When the backlog is a delta on an existing codebase, dispatch `metis-code-explorer` once per architectural seam a task turns on, so the task's description and doc links point at the real surface it changes — e.g. *"extends the dedup layer at `src/billing/idempotency.py:42-71` to key on event-id."*
+When the backlog is a delta on an existing codebase, dispatch `metis-code-explorer` once per architectural seam an item turns on, so the item's description and doc links point at the real surface it changes — e.g. *"extends the dedup layer at `src/billing/idempotency.py:42-71` to key on event-id."*
 
-When a task would commit to a technical choice the corpus does not settle — a library, an algorithm, a system pattern — dispatch `metis-domain-researcher`. The recommendation flows into that task's description; there is no separate note.
+When an item would commit to a technical choice the corpus does not settle — a library, an algorithm, a system pattern — dispatch `metis-domain-researcher`. The recommendation flows into that item's description; there is no separate note.

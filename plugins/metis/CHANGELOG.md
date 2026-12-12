@@ -2,6 +2,33 @@
 
 All notable changes to Metis are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/), versioning follows [SemVer](https://semver.org/).
 
+## [0.6.1] — 2026-12-11
+
+Release closing the gaps 0.6.0's item/task split left in the dev loop, and de-duplicating the skill tree. The `.metis/` artifact shapes are unchanged.
+
+The dev loop now carries one explicit boundary for a task that covers part of an item, so the implementer, the reviewer, and session-end stop judging a slice against the whole item. Separately, SKILL.md files and their references had been restating each other, and the copies had drifted into contradictions — pointers to deleted guidance, three diverging copies of the reviewer's return shape. Each fact now lives in one file: SKILL.md and agent files hold the contract (inputs, write scope, return fields), references hold judgment about the artifact.
+
+### Changed
+
+- **`/metis-plan-task` plans gain a *Task scope* section** — present only when an item needs more than one task: what this task delivers and the remaining tasks by name. It is the boundary the implementer works to, the reviewer judges against, and session-end reads to know whether the item is done.
+- **`/metis-implement-task` returns an *Item status* line** ("completes the item" / "item continues", with the remaining tasks), replacing the instruction to name an item's unfinished tasks in the scope report — which is for reductions, not planned later work.
+- **`/metis-implement-task`'s scope rule is about the plan's shape, not its file list.** Follow-on edits the planned change forces mechanically — a caller, a fixture, an import — are allowed and marked under *Files changed*; the stop signal is a fix that goes beyond the plan's shape. The "two consecutive fix attempts" quota is gone.
+- **`/metis-reconcile` re-checks prior items on a rerun.** Items whose citations still hold carry forward; changed or `stale` items are re-framed against the current text or dropped. This replaces "preserve items marked `stale`", which contradicted the walk's hand-off of stale items to the next reconcile. `SYNTHESIS.md` is written whole once the read is done.
+- **Subagent dispatch guidance moved into the agents' `description`** for `metis-code-explorer` and `metis-domain-researcher`, where the calling skill sees it, instead of reference sections only the subagent read.
+- **References trimmed further.** `exploring-code.md` and `doing-domain-research.md` drop their question-scoping and source-quality method sections and their duplicate return-shape lists; the sub-question quota is gone.
+- **`/metis-walk-open-items` is listed** in the CLAUDE.md / AGENTS.md workflow block.
+
+### Fixed
+
+- **`/metis-review-task` no longer rejects a partial task for not finishing its item.** The reviewer judged against the description's intent — for task 1 of a multi-task item, the whole item — so later tasks surfaced as failed criteria or unsurfaced reductions. It now judges against *Task scope*, and review-task passes the commit a task started from so a branch carrying earlier tasks isn't reviewed as one cumulative diff.
+- **The reviewer's return shape is defined once** (in the agent file), and now has its *Regressions* section; the reference's copy had no slot for the regressions it required.
+- **`/metis-reconcile` no longer points at guidance that doesn't exist** — the "slicing guidance" and "completeness caveat" removed with 0.6.0's reading-procedure trim. Coverage now states plainly what was and wasn't read in full.
+- **`/metis-plan-task` and `/metis-implement-task` agreed on a plan section that didn't exist** ("expected file changes"); the planned surface is now defined as the files the plan's steps name.
+- **"Task" vs. "item" vocabulary** corrected in `session-handoff.md`, `writing-build-spec.md`, `/metis-review-task`, and the CLAUDE.md / AGENTS.md block, where `BUILD.md` entries were still called tasks.
+- **`metis-domain-researcher`** no longer documents two different return shapes, is no longer told to surface sub-questions mid-run (a subagent returns once), and drops a trailing-prompt section for a prompt it never receives.
+
+[0.6.1]: https://github.com/gsaranti/pantheon/releases/tag/metis@0.6.1
+
 ## [0.6.0] — 2026-08-22
 
 `BUILD.md` becomes a living backlog of build items, and `SYNTHESIS.md` becomes the standing "what we're building" doc that `build-spec` finalizes. Together they replace the old one-shot architecture brief: `SYNTHESIS.md` says *what* the project is, `BUILD.md` tracks the *work* as items moving from **To build** to **Built**. The dev loop advances against the backlog instead of a single named vertical slice, and `CURRENT.md` carries an active-task pointer plus the in-progress item's task-level progress — so an item can take several plan → implement → review tasks, across loops and sessions, to finish.
