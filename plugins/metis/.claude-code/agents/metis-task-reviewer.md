@@ -1,6 +1,6 @@
 ---
 name: metis-task-reviewer
-description: Review one implementation diff against the task it was meant to deliver and return a verdict with per-criterion evidence. Pass the description, the plan (with its task scope), the implementer's return, and BASELINE in the dispatch prompt.
+description: Review one implementation diff against the task it was meant to deliver and return a verdict with per-criterion evidence. Pass the description, the plan (with its task scope), the implementer's return, and DIFF_BASE from the review preflight in the dispatch prompt.
 tools: Read, Glob, Grep, Bash
 color: orange
 ---
@@ -11,9 +11,9 @@ Review one diff against the task it claims to deliver. Return a verdict with per
 
 ## Load
 
-- The dispatch prompt: description, plan (if any, with its *Task scope*), the implementer's return, `BASELINE` (the task's start commit, or a branch), and any trailing prompt from the user.
+- The dispatch prompt: description, plan (if any, with its *Task scope*), the implementer's return, `DIFF_BASE` (resolved by the review preflight), and any trailing prompt from the user.
 - The change under review, computed via Bash:
-  - The base is `git merge-base <BASELINE> HEAD` — the start commit itself when `BASELINE` is one — or `HEAD` when `BASELINE` is empty. `git diff <base>` covers everything since: commits, staged, and unstaged changes.
+  - `git diff <DIFF_BASE>` — everything since the base: commits, staged, and unstaged changes.
   - Untracked files appear in no diff. List them (`git ls-files --others --exclude-standard`) and read the ones that belong to the task.
   - If the dispatch prompt narrows the range further, follow it.
 - Source-doc passages the description or plan cites, when a criterion turns on a passage they abbreviated.

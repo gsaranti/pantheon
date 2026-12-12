@@ -2,23 +2,31 @@
 #
 # metis-review-task/references/review-task-preflight.sh
 #
-# Mechanical preflight for /metis-review-task. Resolves the baseline the
-# implementation is reviewed against, and reports whether the working tree
-# or branch has changes to review.
+# Mechanical preflight for /metis-review-task. Resolves the exact base the
+# reviewer diffs the working tree against, and reports whether there is
+# anything to review.
 #
-# Usage: review-task-preflight.sh [<start-commit>]
+# Usage: review-task-preflight.sh [<start>]
+#
+#   <start>  the implementer's start commit, or the literal `empty` for a
+#            task that began before the repository's first commit.
 #
 # Output: key=value lines on stdout.
 # Exits non-zero if the working directory isn't a git repository, or if a
-# start commit is passed that doesn't resolve to a commit.
+# passed start commit doesn't resolve or is no longer an ancestor of HEAD
+# (e.g. the branch was rebased) — a stale boundary would silently widen the
+# review, so the skill asks for the current start commit instead.
 #
 # Fields emitted:
-#   BASELINE        the start commit when one is passed (the commit the task's
-#                   implementation began from). Otherwise the first existing
-#                   branch from the cascade main, master, origin/main,
-#                   origin/master. Empty if none of the four exist.
-#   DIFF_PRESENT    yes | no — uncommitted changes (staged, unstaged, or
-#                   untracked) OR commits ahead of BASELINE.
+#   DIFF_BASE      what the reviewer runs `git diff <DIFF_BASE>` against:
+#                    - the start commit, when one is passed;
+#                    - the empty tree, when <start> is `empty` or the
+#                      repository has no commits yet;
+#                    - otherwise the merge-base of HEAD with the first
+#                      existing of main, master, origin/main, origin/master;
+#                    - otherwise HEAD (uncommitted changes only).
+#   DIFF_PRESENT   yes | no — the working tree differs from DIFF_BASE, or
+#                  untracked files exist.
 
 set -euo pipefail
 
@@ -28,42 +36,49 @@ if ! git rev-parse --git-dir >/dev/null 2>&1; then
 fi
 
 START="${1:-}"
+EMPTY_TREE="$(git hash-object -t tree /dev/null)"
+HAS_HEAD=no
+git rev-parse --verify --quiet HEAD >/dev/null 2>&1 && HAS_HEAD=yes
 
-# -- resolve baseline --------------------------------------------------------
-# A passed start commit wins: it bounds the review to this task even when
-# earlier tasks of the same item are committed on the branch. Otherwise the
-# first branch from the cascade that exists. Empty if none do — the subagent
-# then falls back to reviewing uncommitted changes only.
+# -- resolve the diff base ---------------------------------------------------
 
-BASELINE=""
-if [[ -n "$START" ]]; then
+DIFF_BASE=""
+if [[ "$START" == "empty" ]]; then
+  DIFF_BASE="$EMPTY_TREE"
+elif [[ -n "$START" ]]; then
   if ! git rev-parse --verify --quiet "${START}^{commit}" >/dev/null 2>&1; then
     printf 'error: start commit %s does not resolve to a commit in this repository.\n' "$START" >&2
     exit 1
   fi
-  BASELINE="$START"
+  if [[ "$HAS_HEAD" == no ]] || ! git merge-base --is-ancestor "$START" HEAD; then
+    printf 'error: start commit %s is not an ancestor of HEAD — the branch was likely rebased or switched. Pass the commit this task now starts from.\n' "$START" >&2
+    exit 1
+  fi
+  DIFF_BASE="$(git rev-parse "${START}^{commit}")"
+elif [[ "$HAS_HEAD" == no ]]; then
+  DIFF_BASE="$EMPTY_TREE"
 else
   for candidate in main master origin/main origin/master; do
     if git rev-parse --verify --quiet "$candidate" >/dev/null 2>&1; then
-      BASELINE="$candidate"
+      DIFF_BASE="$(git merge-base "$candidate" HEAD 2>/dev/null || true)"
       break
     fi
   done
+  [[ -n "$DIFF_BASE" ]] || DIFF_BASE="$(git rev-parse HEAD)"
 fi
 
 # -- detect any diff to review ----------------------------------------------
-# Presence is the union of (uncommitted changes, untracked included) and
-# (commits ahead of BASELINE).
+# --untracked-files=normal overrides a status.showUntrackedFiles=no setting,
+# which would otherwise hide untracked-only work.
 
 DIFF_PRESENT=no
-if [[ -n "$(git status --porcelain 2>/dev/null)" ]]; then
+if [[ -n "$(git status --porcelain --untracked-files=normal 2>/dev/null)" ]]; then
   DIFF_PRESENT=yes
-elif [[ -n "$BASELINE" ]]; then
-  head_commits=$(git rev-list --count "${BASELINE}..HEAD" 2>/dev/null || echo 0)
-  [[ "$head_commits" -gt 0 ]] && DIFF_PRESENT=yes
+elif ! git diff --quiet "$DIFF_BASE" 2>/dev/null; then
+  DIFF_PRESENT=yes
 fi
 
 cat <<EOF
-BASELINE=$BASELINE
+DIFF_BASE=$DIFF_BASE
 DIFF_PRESENT=$DIFF_PRESENT
 EOF

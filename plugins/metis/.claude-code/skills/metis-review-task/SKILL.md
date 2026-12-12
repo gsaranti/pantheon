@@ -20,10 +20,12 @@ If the description or the scope report is missing, ask the user before dispatchi
 
 ## Preflight
 
-Run `references/review-task-preflight.sh`, passing the implementer's start commit as its argument when known. It exits non-zero if the working directory isn't a git repo or the start commit doesn't resolve. On success it reports:
+Run `references/review-task-preflight.sh`, passing the implementer's start commit (a SHA, or `empty`) as its argument when known. It resolves the diff base itself and reports:
 
-- `BASELINE` — the start commit when passed; otherwise the first existing of `main`, `master`, `origin/main`, `origin/master`; empty if none (the subagent then reviews only uncommitted changes).
-- `DIFF_PRESENT` — `yes` if there are uncommitted changes (untracked included) or commits ahead of `BASELINE`.
+- `DIFF_BASE` — what the subagent diffs the working tree against: the start commit; the empty tree for a task begun before the repository's first commit; otherwise the merge-base with `main` / `master` (or their `origin/` forms); otherwise `HEAD`.
+- `DIFF_PRESENT` — `yes` if the working tree differs from `DIFF_BASE` or untracked files exist.
+
+It exits non-zero outside a git repo, or when the start commit doesn't resolve or is no longer an ancestor of `HEAD` — typically after a rebase. Surface that and ask the user for the commit the task now starts from; don't fall back to the branch diff.
 
 If `DIFF_PRESENT=no`, return an "empty diff" finding without dispatching.
 
@@ -31,7 +33,7 @@ Without a start commit, the review covers everything the branch adds. If earlier
 
 ## Subagent dispatch
 
-One structured prompt carrying the description, the plan, the implementer's return, `BASELINE`, and the trailing prompt verbatim. The subagent computes the diff itself.
+One structured prompt carrying the description, the plan, the implementer's return, `DIFF_BASE`, and the trailing prompt verbatim. The subagent computes the diff itself.
 
 ## Write scope
 
