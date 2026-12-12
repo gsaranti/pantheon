@@ -15,10 +15,11 @@ follows Codex's "self-contained skill folder" convention:
     there, ride along intact), with ${CLAUDE_PLUGIN_ROOT}/references/...
     paths in SKILL.md rewritten to point at the skill's local references/
     copy of each shared reference file, and Claude `/metis-X` commands
-    rewritten to Codex `$metis-X` in markdown. Shell scripts are copied
-    untouched and must not name a command: user-facing command text
-    lives in markdown assets the scripts print (e.g. init.sh's
-    current-stub.md), so it is rewritten with the rest of the markdown.
+    rewritten to Codex `$metis-X` in markdown. Every other file (scripts,
+    templates) is copied untouched and must not name a command in either
+    form: user-facing command text lives in markdown assets the scripts
+    print (e.g. init.sh's current-stub.md), so it is rewritten with the
+    rest of the markdown.
   - A short CODEX_TEXT_OVERRIDES list removes the few sentences that
     describe Claude Code UI Codex doesn't have (e.g. plan mode).
   - Each .codex/skills/<name>/agents/openai.yaml carries the Codex
@@ -198,32 +199,40 @@ def rewrite_skill_commands(text: str, skill_command_re: re.Pattern[str]) -> str:
 
 
 def build_any_command_re(skill_names: list[str]) -> re.Pattern[str]:
-    """Pattern matching a skill command in either runtime's form —
-    Claude's `/skill-name` or Codex's `$skill-name`."""
+    """Pattern matching a skill command in either runtime's form — Claude's
+    `/skill-name` or Codex's `$skill-name` — anywhere in a line.
+
+    Deliberately boundary-free, unlike build_skill_command_re: it only ever
+    rejects, so over-matching is safe, and a boundary would miss real cases
+    such as `printf "Next:\\n$metis-init"`, where the escape's `n` sits
+    right before the `$`.
+    """
     if not skill_names:
         return re.compile(r"(?!)")
     alt = "|".join(re.escape(n) for n in sorted(skill_names, key=len, reverse=True))
-    return re.compile(rf"(?<!\w)[/$]({alt})\b")
+    return re.compile(rf"[/$](?:{alt})")
 
 
-def reject_shell_commands(path: Path, any_command_re: re.Pattern[str]) -> None:
-    """Fail if a shell script names a skill command, in either form.
+def reject_verbatim_commands(path: Path, any_command_re: re.Pattern[str]) -> None:
+    """Fail if a file copied verbatim names a skill command, in either form.
 
-    Scripts are copied to the Codex tree untouched. Rewriting `/metis-X` to
-    `$metis-X` inside shell code is unsafe — wherever the shell expands `$`
-    it becomes a variable reference (`$metis`) that aborts under `set -u` —
-    and telling literal contexts from expanding ones needs a shell parser.
-    A `$metis-X` already in the source has the same problem in both
-    runtimes. So scripts carry no command names at all: text that names one
-    lives in a markdown asset the script prints, which gets the ordinary
-    rewrite.
+    Only markdown gets the `/metis-X` → `$metis-X` rewrite. Everything else
+    in a skill folder — shell scripts whatever their extension, templates,
+    data files — is copied untouched, so a command named there would reach
+    Codex as Claude syntax, and rewriting it is unsafe in shell code:
+    wherever the shell expands `$`, `$metis-X` becomes a variable reference
+    that aborts under `set -u`. A `$metis-X` already in the source has the
+    same problem in both runtimes. So these files carry no command names at
+    all: text that names one lives in a markdown asset the script prints,
+    which gets the ordinary rewrite.
     """
-    for lineno, line in enumerate(path.read_text().splitlines(), start=1):
+    text = path.read_text(encoding="utf-8", errors="replace")
+    for lineno, line in enumerate(text.splitlines(), start=1):
         if any_command_re.search(line):
             raise RuntimeError(
-                f"{path}:{lineno}: shell script names a skill command. Move "
-                "user-facing command text into a markdown asset the script "
-                "prints (see metis-init's current-stub.md / next-steps.md)."
+                f"{path}:{lineno}: names a skill command in a file copied "
+                "verbatim. Move user-facing command text into a markdown "
+                "asset (see metis-init's current-stub.md / next-steps.md)."
             )
 
 
@@ -265,12 +274,14 @@ def port_skill(
     # script prints or writes (init.sh's current-stub.md, next-steps.md).
     # claude-block.md is excluded — it's the verbatim body of the user's
     # CLAUDE.md block, and that block is meant to keep Claude's /metis-X
-    # syntax for the Claude user reading it. Shell scripts are copied as-is
-    # and must not name a command at all (see reject_shell_commands).
-    # Both walks are recursive, matching copytree: a script or markdown asset
-    # in a references/ subfolder gets the same treatment as a top-level one.
-    for script in sorted(skill_src.rglob("*.sh")):
-        reject_shell_commands(script, any_command_re)
+    # syntax for the Claude user reading it. Every other file is copied as-is
+    # and must not name a command at all (see reject_verbatim_commands).
+    # Both walks are recursive, matching copytree: a file in a references/
+    # subfolder gets the same treatment as a top-level one. Every non-markdown
+    # file is copied verbatim, so every one is checked — not just *.sh.
+    for path in sorted(skill_src.rglob("*")):
+        if path.is_file() and path.suffix != ".md":
+            reject_verbatim_commands(path, any_command_re)
     local_refs_dir = skill_out / "references"
     if local_refs_dir.is_dir():
         for ref_path in sorted(local_refs_dir.rglob("*.md")):
