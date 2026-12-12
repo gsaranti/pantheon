@@ -10,7 +10,7 @@ Five blocks:
 
 - **Active task.** One line naming the `BUILD.md` item in flight — or the next one up if none is started — by its title, not a copy of its body. "—" when the backlog is empty or unbuilt. This is the pointer `/metis-session-start` resumes from.
 - **What happened.** Past tense, roughly 100–250 tokens. Load-bearing changes only — the shape that shifted, the surface that landed, the call that got made. A disproven approach the next session would otherwise retry counts; a routine change already in the git log does not. If every file touched makes it into this block, the block is doing the wrong job.
-- **Current state.** What's in flight, blocked, or queued, tight enough to pick up from. For an item spanning several tasks, this is also its progress ledger — tasks done, the next task — so a later session resumes the item, not just the last task. See *Capturing plans and scope reports*.
+- **Current state.** What's in flight, blocked, or queued, tight enough to pick up from. For an item spanning several tasks, this is also its progress ledger — tasks done, every task still remaining, and which is next — so a later session resumes the item, not just the last task. See *Capturing plans and scope reports*.
 - **Open questions.** One line per question, with enough context to engage without opening another file. Drop questions resolved this session. This is the session-level list — distinct from `.metis/QUESTIONS.md`, which holds docs-corpus gaps owned by reconcile.
 - **Where to start.** Roughly 30–100 tokens of directive prose naming the first action for the next session. The most load-bearing block — a reader with time for only one section should be able to pick up work from it.
 
@@ -20,13 +20,13 @@ An empty block is fine when there is nothing to report.
 
 Plans and implementation returns live in chat; when a session ends mid-flow, *Current state* carries enough of them to resume. A short plan fits inline. A long one is captured by its key shape — the task scope, the verification command, the two or three load-bearing steps, the open assumptions — not transcribed.
 
-If implementation finished cleanly, *Current state* notes the close and *Where to start* points at review. If it stopped mid-flow, the scope report lives here so review can act on it next session.
+Whenever review is still pending — whether implementation closed cleanly or stopped mid-flow — *Current state* carries the implementation return in compact form, since `/metis-review-task` needs it next session: the start commit, files changed, the scope report (an empty one says so), item status, and the task scope. *Where to start* points at review.
 
 ## Maintaining the backlog
 
-An item moves from *To build* to *Built* only when it is complete: its last task review-approved. The plan's *Task scope* and the implementer's *Item status* say whether a task was the item's last. Move it with a surgical `Edit` and point *Active task* at the next item up.
+An item moves from *To build* to *Built* only when it is complete: every task it needed review-approved. The ledger in *Current state*, the plan's *Task scope*, and the implementer's *Item status* say what remains. Move it with a surgical `Edit` and point *Active task* at the next item up.
 
-When a task finished but its item didn't, the item stays under *To build* and stays the active task, and *Current state* records what's done and what the next task is.
+When a task finished but its item didn't, the item stays under *To build* and stays the active task, and *Current state* records the tasks done, every task still remaining — not just the next one — and which is next.
 
 A task that hasn't passed `/metis-review-task` isn't done. If it's ambiguous whether an item is finished, leave it under *To build* and say what's outstanding. Most sessions move zero or one item.
 

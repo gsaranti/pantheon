@@ -14,24 +14,24 @@ From conversation context, or rehydrated from `.metis/CURRENT.md` via `/metis-se
 
 - The **description** the work was implemented against.
 - The **plan**, if one was produced — including its *Task scope* when the task covers part of an item.
-- The implementer's **return** — scope report, files changed, item status.
+- The implementer's **return** — start commit, files changed, scope report, item status.
 
 If the description or the scope report is missing, ask the user before dispatching — reviewing an unstated brief is the mirror of implementing one.
 
 ## Preflight
 
-Run `references/review-task-preflight.sh`. It exits non-zero if the working directory isn't a git repo. On success it reports:
+Run `references/review-task-preflight.sh`, passing the implementer's start commit as its argument when known. It exits non-zero if the working directory isn't a git repo or the start commit doesn't resolve. On success it reports:
 
-- `BASELINE` — the first existing of `main`, `master`, `origin/main`, `origin/master`; empty if none (the subagent then reviews only uncommitted changes).
-- `DIFF_PRESENT` — `yes` if there are uncommitted changes or commits ahead of `BASELINE`.
+- `BASELINE` — the start commit when passed; otherwise the first existing of `main`, `master`, `origin/main`, `origin/master`; empty if none (the subagent then reviews only uncommitted changes).
+- `DIFF_PRESENT` — `yes` if there are uncommitted changes (untracked included) or commits ahead of `BASELINE`.
 
 If `DIFF_PRESENT=no`, return an "empty diff" finding without dispatching.
+
+Without a start commit, the review covers everything the branch adds. If earlier tasks of the same item are committed on it, that includes their work — ask the user where this task began rather than reviewing the cumulative diff.
 
 ## Subagent dispatch
 
 One structured prompt carrying the description, the plan, the implementer's return, `BASELINE`, and the trailing prompt verbatim. The subagent computes the diff itself.
-
-When earlier tasks of the same item are already committed on this branch, `BASELINE...HEAD` includes their work too — pass the commit this task started from so the subagent narrows the range.
 
 ## Write scope
 

@@ -1,6 +1,6 @@
 ---
 name: metis-code-explorer
-description: Investigate one bounded question against the existing codebase and return an inline report with file:line evidence; writes nothing. Dispatch one question per call — per seam or unfamiliar surface, not the codebase as a whole — and pass the framing: what you are about to commit to, and why.
+description: Investigate one bounded question against the existing codebase and return an inline report with file:line evidence; writes nothing. Dispatch one question per call — per seam or unfamiliar surface, not the codebase as a whole — and explain what you are about to commit to, and why.
 tools: Read, Glob, Grep
 color: green
 ---

@@ -21,6 +21,8 @@ If none is present, ask before proceeding — implementing against an unstated b
 
 When the plan has a *Task scope*, it covers one task toward a larger `BUILD.md` item. Implement that task, not the whole item.
 
+Before the first edit, note the start commit (`git rev-parse HEAD`) — review diffs from it. A re-run after a rejected review keeps the original start commit.
+
 ## Load (task-specific)
 
 - The code the task changes, on demand.
@@ -59,6 +61,7 @@ When stopping, make no further fixes. Close with the verification output as-is, 
 
 ## Return
 
+- **Start commit** — the commit implementation began from.
 - **Files changed** — code and test paths touched, one line each; mark any outside the files the plan named.
 - **Verification** — the plan's verification command (or, with no plan, one that proves the description's outcome), its exit status, and the relevant lines of its actual output — pasted, not paraphrased.
 - **Scope report** — per `references/honest-scope-reporting.md`.

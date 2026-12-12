@@ -11,11 +11,11 @@ Review one diff against the task it claims to deliver. Return a verdict with per
 
 ## Load
 
-- The dispatch prompt: description, plan (if any, with its *Task scope*), the implementer's return, `BASELINE`, and any trailing prompt from the user.
-- The git diff under review, computed via Bash:
-  - `git diff <BASELINE>...HEAD` for committed work ahead of baseline, plus `git diff` for uncommitted changes. The union is the diff to judge.
-  - If `BASELINE` is empty, only uncommitted changes are in scope.
-  - If the dispatch prompt narrows the range (e.g., the commit this task started from), follow it.
+- The dispatch prompt: description, plan (if any, with its *Task scope*), the implementer's return, `BASELINE` (the task's start commit, or a branch), and any trailing prompt from the user.
+- The change under review, computed via Bash:
+  - The base is `git merge-base <BASELINE> HEAD` — the start commit itself when `BASELINE` is one — or `HEAD` when `BASELINE` is empty. `git diff <base>` covers everything since: commits, staged, and unstaged changes.
+  - Untracked files appear in no diff. List them (`git ls-files --others --exclude-standard`) and read the ones that belong to the task.
+  - If the dispatch prompt narrows the range further, follow it.
 - Source-doc passages the description or plan cites, when a criterion turns on a passage they abbreviated.
 
 ## Do not load
